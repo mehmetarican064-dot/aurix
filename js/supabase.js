@@ -15,7 +15,6 @@
     /** Panel sahibi — tüm profil alanları (özel alanlar dahil) */
     var FIRMA_PANEL_SELECT = 'id,firma_adi,sehir,ilce,firma_turu,kategori,hizmet_kategorileri,aciklama,yetkili_ad,kurulus_yili,adres,calisan_sayisi,calisma_saatleri,kapasite,telefon,durum,dogrulanmis,yayin_durumu,guven_dogrulama_durumu,guven_dogrulama_tarihi,guven_kullanici_aciklama,vergi_kimlik_durumu,created_at,updated_at,user_id,logo_url,kapak_url,calisma_gorselleri,red_nedeni,askiya_alindi,askiya_alma_nedeni,puan_ortalama,yorum_sayisi';
 
-    var ADMIN_TOKEN_KEY = 'aurix_supabase_admin_token';
     var client = null;
 
     function isDevHost() {
@@ -82,6 +81,7 @@
             return aktifKullaniciId();
         });
     }
+
 
     function keyMetniVarMi() {
         var k = (SUPABASE_ANON_KEY || '').trim();
@@ -1091,119 +1091,7 @@
             });
     }
 
-    function getAdminToken() {
-        try {
-            return sessionStorage.getItem(ADMIN_TOKEN_KEY) || '';
-        } catch (e) {
-            return '';
-        }
-    }
 
-    function setAdminToken(token) {
-        try {
-            if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, String(token).trim());
-            else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-        } catch (e) { /* ignore */ }
-    }
-
-    /** Geriye dönük takma adlar */
-    function getAdminDemoToken() { return getAdminToken(); }
-    function setAdminDemoToken(token) { setAdminToken(token); }
-
-    function adminTurkceHata(msg, status) {
-        var m = String(msg || '');
-        var st = status || 0;
-        if (st === 404 || /404|not found|FunctionsHttpError|Function not found/i.test(m)) {
-            return 'Admin onay servisi bulunamadı. Deploy gerekli (kurulum raporu).';
-        }
-        if (st === 403 || /Origin izni yok/i.test(m)) {
-            return 'Bu kaynaktan admin işlemine izin verilmiyor.';
-        }
-        if (st === 401 || /401|Yetkisiz|unauthorized|admin token|Forbidden/i.test(m)) {
-            return 'Yetkisiz. Admin token’ı kontrol edin.';
-        }
-        if (/Failed to send|FunctionsFetchError|Failed to fetch|NetworkError/i.test(m)) {
-            return 'Admin servisine bağlanılamadı. Deploy ve ağ bağlantısını kontrol edin.';
-        }
-        if (/CORS/i.test(m)) {
-            return 'Bağlantı engellendi. Lütfen sayfayı yenileyip tekrar deneyin.';
-        }
-        return m || 'İşlem başarısız.';
-    }
-
-    /**
-     * Admin — Edge Function (service_role sunucuda).
-     * GET list / POST approve|reject
-     * Header: x-admin-token = SUPABASE_ADMIN_TOKEN secret (sessionStorage)
-     * Deploy edilmeden başarılı gibi davranmaz.
-     */
-    function adminFirmalar(action, payload) {
-        if (!keyMetniVarMi()) {
-            return Promise.resolve({
-                ok: false,
-                error: 'Bağlantı kurulamadı.'
-            });
-        }
-        var token = getAdminToken();
-        if (!token) {
-            return Promise.resolve({
-                ok: false,
-                error: 'Admin token girilmedi. ?devAdmin=1 ile açıp token’ı bir kez yazın (URL’ye yazmayın).',
-                needToken: true
-            });
-        }
-
-        var url = SUPABASE_URL.replace(/\/$/, '') + '/functions/v1/admin-firmalar';
-        var headers = {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY.trim(),
-            'Authorization': 'Bearer ' + SUPABASE_ANON_KEY.trim(),
-            'x-admin-token': token
-        };
-
-        var opts;
-        if (action === 'list') {
-            opts = { method: 'GET', headers: headers };
-        } else {
-            opts = {
-                method: 'POST',
-                headers: headers,
-                body: JSON.stringify(Object.assign({ action: action }, payload || {}))
-            };
-        }
-
-        return fetch(url, opts).then(function (res) {
-            if (res.status === 404) {
-                return {
-                    ok: false,
-                    error: adminTurkceHata('not found', 404),
-                    notDeployed: true
-                };
-            }
-            return res.text().then(function (text) {
-                var data = null;
-                if (text) {
-                    try { data = JSON.parse(text); } catch (e) { data = null; }
-                }
-                if (!res.ok) {
-                    return {
-                        ok: false,
-                        error: adminTurkceHata(
-                            (data && data.error) || text || ('HTTP ' + res.status),
-                            res.status
-                        ),
-                        status: res.status
-                    };
-                }
-                if (data && data.ok === false) {
-                    return { ok: false, error: adminTurkceHata(data.error, res.status) };
-                }
-                return data || { ok: true };
-            });
-        }).catch(function (err) {
-            return { ok: false, error: adminTurkceHata(err && err.message) };
-        });
-    }
 
     function medyaDosyaDogrula(file) {
         if (!file) return { ok: false, error: 'Dosya seçilmedi.' };
@@ -1844,11 +1732,6 @@
         firmaYorumlari: firmaYorumlari,
         sikayetBildir: sikayetBildir,
         getirTeklifSayilari: getirTeklifSayilari,
-        adminFirmalar: adminFirmalar,
-        getAdminToken: getAdminToken,
-        setAdminToken: setAdminToken,
-        getAdminDemoToken: getAdminDemoToken,
-        setAdminDemoToken: setAdminDemoToken,
         keyHazirMi: keyHazirMi,
         FIRMA_PUBLIC_SELECT: FIRMA_PUBLIC_SELECT,
         FIRMA_PANEL_SELECT: FIRMA_PANEL_SELECT

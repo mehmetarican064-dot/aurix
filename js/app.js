@@ -7,9 +7,7 @@
 
     var STORAGE_KEY = 'aurix_beta_v03_firms';
     // Admin: yalnızca profiles.role = 'admin' (AuthService.isAdmin).
-    // ?devAdmin=1 yalnızca Edge Function token testi için; panel içeriği RPC ile gelir.
     var ADMIN_PANEL_ENABLED = true;
-    var devAdminMode = false;
     /** Tanıtım videosu sunum modu — yalnızca ?demoVideo=1 */
     var demoVideoMode = false;
 
@@ -34,10 +32,10 @@
         istatistikYukleniyor: true,
         liveFirmalar: [],
         firmalarHata: null,
-        firmalarYukleniyor: false,
+        firmalarYukleniyor: true,
         liveIsTalepleri: [],
         isTalepleriHata: null,
-        isTalepleriYukleniyor: false,
+        isTalepleriYukleniyor: true,
         isTalebiFiltre: { kategori: '', sehir: '', aciliyet: '' },
         adminBekleyenFirmalar: [],
         adminBekleyenHata: null,
@@ -61,13 +59,6 @@
 
         /* Public malzeme vitrini örnek ürün göstermez — gerçek kaynak bağlanana kadar boş. */
         state.malzemeler = [];
-        if (devAdminMode) {
-            (demo.bekleyenMalzemeler || []).forEach(function (u) {
-                var c = cloneJson(u);
-                c.moderasyon = 'beklemede';
-                state.malzemeler.push(c);
-            });
-        }
 
         state.kullanicilar = cloneJson(demo.kullanicilar || []);
     }
@@ -79,25 +70,6 @@
 
     function onayliMalzemeler() {
         return state.malzemeler.filter(function (u) { return u.moderasyon === 'onaylandi'; });
-    }
-
-    function initDevAdminMode() {
-        var params = new URLSearchParams(window.location.search);
-        devAdminMode = params.get('devAdmin') === '1';
-        if (devAdminMode && window.AurixSupabase) {
-            var hasToken = typeof AurixSupabase.getAdminToken === 'function'
-                ? AurixSupabase.getAdminToken()
-                : AurixSupabase.getAdminDemoToken && AurixSupabase.getAdminDemoToken();
-            if (!hasToken) {
-                var token = window.prompt(
-                    'Admin token girin\n\n(Oturum boyunca sessionStorage’da saklanır; URL’ye yazmayın)'
-                );
-                if (token) {
-                    if (AurixSupabase.setAdminToken) AurixSupabase.setAdminToken(token);
-                    else if (AurixSupabase.setAdminDemoToken) AurixSupabase.setAdminDemoToken(token);
-                }
-            }
-        }
     }
 
     function initDemoVideoMode() {
@@ -116,9 +88,6 @@
         if (!demoVideoMode) return;
         document.documentElement.classList.add('demo-video');
         if (document.body) document.body.classList.add('demo-video');
-
-        var banner = $('devAdminBanner');
-        if (banner) banner.hidden = true;
 
         document.querySelectorAll('.panel-beta-bar, .admin-demo-info, .admin-demo-bar, .admin-demo-not').forEach(function (el) {
             el.hidden = true;
@@ -319,25 +288,6 @@
         return true;
     }
 
-    function renderDevAdminBanner() {
-        var el = $('devAdminBanner');
-        if (el) el.hidden = !devAdminMode;
-    }
-
-    function devAdminCikis() {
-        devAdminMode = false;
-        renderDevAdminBanner();
-        renderAdminUI();
-        try {
-            var url = new URL(window.location.href);
-            url.searchParams.delete('devAdmin');
-            var temiz = url.pathname + (url.search ? url.search : '') + url.hash;
-            window.history.replaceState({}, '', temiz);
-        } catch (e) { /* demo */ }
-        sayfaGoster('ana-sayfa');
-        toast('Geliştirme modu kapatıldı.', 'info');
-    }
-
     var marketService = null;
     var marketQuotes = [];
 
@@ -440,18 +390,194 @@
     function authBtnYukle(btn, yukleniyor) {
         if (!btn) return;
         if (yukleniyor) {
-            if (!btn.dataset.authLabel) btn.dataset.authLabel = btn.textContent || '';
+            if (!btn.dataset.authLabel) {
+                btn.dataset.authLabel = (btn.textContent || '').replace(/\s+/g, ' ').trim();
+            }
             var loadingText = btn.getAttribute('data-auth-loading') || 'İşlem yapılıyor...';
             btn.disabled = true;
             btn.classList.add('is-loading');
             btn.setAttribute('aria-busy', 'true');
-            btn.textContent = loadingText;
+            btn.innerHTML =
+                '<span class="auth-btn-spinner" aria-hidden="true"></span>' +
+                '<span class="auth-btn-metin">' + esc(loadingText) + '</span>';
             return;
         }
         btn.disabled = false;
         btn.classList.remove('is-loading');
         btn.removeAttribute('aria-busy');
-        if (btn.dataset.authLabel) btn.textContent = btn.dataset.authLabel;
+        btn.textContent = btn.dataset.authLabel || 'Gönder';
+    }
+
+    function authKullaniciMesaji(raw, fallback) {
+        var fb = fallback || 'İşlem başarısız. Lütfen tekrar deneyin.';
+        var msg = String(raw || '').trim();
+        if (!msg) return fb;
+        if (window.AuthService && typeof AuthService.turkceAuthHata === 'function' &&
+            typeof raw === 'object' && raw !== null) {
+            msg = String(AuthService.turkceAuthHata(raw) || '').trim() || msg;
+        }
+        if (/stack|exception|undefined|null is not|TypeError|ReferenceError|JWT|PGRST|postgres|supabase|ECONN|fetch failed|networkerror|rpc\b|column|schema cache|violates|permission denied/i.test(msg)) {
+            return fb;
+        }
+        if (/^[A-Z_]{3,}$/i.test(msg)) return fb;
+        if (msg.length > 160) return fb;
+        if (/[A-Za-z]{4,}/.test(msg) && !/[çğıöşüÇĞİÖŞÜ]/.test(msg) &&
+            /error|invalid|failed|token|password|email|user|request|limit/i.test(msg)) {
+            return fb;
+        }
+        return msg;
+    }
+
+    function authAlanHataEl(input) {
+        if (!input) return null;
+        var grup = input.closest('.form-grup');
+        if (!grup) return null;
+        var el = grup.querySelector('.auth-alan-hata');
+        if (!el) {
+            el = document.createElement('p');
+            el.className = 'auth-alan-hata';
+            el.setAttribute('role', 'alert');
+            el.hidden = true;
+            var anchor = grup.querySelector('.email-domain-chips') ||
+                grup.querySelector('.sifre-kurallar') ||
+                input;
+            if (anchor && anchor.parentNode === grup) {
+                if (anchor.nextSibling) grup.insertBefore(el, anchor.nextSibling);
+                else grup.appendChild(el);
+            } else {
+                grup.appendChild(el);
+            }
+        }
+        return el;
+    }
+
+    function authFormBannerEl(form) {
+        if (!form) return null;
+        var el = form.querySelector('.auth-form-hata');
+        if (!el) {
+            el = document.createElement('p');
+            el.className = 'auth-form-hata';
+            el.setAttribute('role', 'alert');
+            el.hidden = true;
+            var btn = form.querySelector('[type="submit"]');
+            if (btn) form.insertBefore(el, btn);
+            else form.appendChild(el);
+        }
+        return el;
+    }
+
+    function authFormHataTemizle(form) {
+        if (!form) return;
+        Array.prototype.forEach.call(form.querySelectorAll('.auth-alan-hata, .auth-form-hata'), function (el) {
+            el.hidden = true;
+            el.textContent = '';
+        });
+        Array.prototype.forEach.call(form.querySelectorAll('.form-input--hata, .form-select--hata'), function (el) {
+            el.classList.remove('form-input--hata', 'form-select--hata');
+            el.removeAttribute('aria-invalid');
+        });
+    }
+
+    function authAlanHata(inputOrId, mesaj) {
+        var input = typeof inputOrId === 'string' ? $(inputOrId) : inputOrId;
+        if (!input) return;
+        var el = authAlanHataEl(input);
+        var text = authKullaniciMesaji(mesaj, 'Bu alanı kontrol edin.');
+        input.classList.add('form-input--hata');
+        input.setAttribute('aria-invalid', 'true');
+        if (el) {
+            el.textContent = text;
+            el.hidden = false;
+        }
+    }
+
+    function authFormHata(form, mesaj) {
+        var el = authFormBannerEl(form);
+        var text = authKullaniciMesaji(mesaj, 'İşlem başarısız. Lütfen tekrar deneyin.');
+        if (el) {
+            el.textContent = text;
+            el.hidden = false;
+        }
+    }
+
+    function authHataYerlestir(ctx, mesaj) {
+        var form = ctx && ctx.form;
+        var text = authKullaniciMesaji(mesaj, 'İşlem başarısız. Lütfen tekrar deneyin.');
+        if (form) authFormHataTemizle(form);
+        var lower = text.toLocaleLowerCase('tr-TR');
+        if (/ad soyad|en az 2 karakter/.test(lower) && ctx.adId) {
+            authAlanHata(ctx.adId, text);
+            return;
+        }
+        if (/eşleşmiyor|tekrar/.test(lower) && ctx.sifreTekrarId) {
+            authAlanHata(ctx.sifreTekrarId, text);
+            return;
+        }
+        if (/e-posta veya şifre/.test(lower)) {
+            if (ctx.emailId) authAlanHata(ctx.emailId, text);
+            if (ctx.sifreId) {
+                var sifreInput = $(ctx.sifreId);
+                if (sifreInput) {
+                    sifreInput.classList.add('form-input--hata');
+                    sifreInput.setAttribute('aria-invalid', 'true');
+                }
+            }
+            if (form) authFormHata(form, text);
+            return;
+        }
+        if (/e-posta|email/.test(lower) && ctx.emailId && !/şifre kurall|büyük harf|küçük harf|rakam/.test(lower)) {
+            authAlanHata(ctx.emailId, text);
+            return;
+        }
+        if (/şifre/.test(lower) && ctx.sifreId) {
+            authAlanHata(ctx.sifreId, text);
+            return;
+        }
+        if (form) authFormHata(form, text);
+    }
+
+    function authFormBusyMi(form, btn) {
+        if (btn && (btn.disabled || btn.classList.contains('is-loading'))) return true;
+        return !!(form && form.dataset.authSubmitting === '1');
+    }
+
+    function authFormBusyAyarla(form, on) {
+        if (!form) return;
+        if (on) form.dataset.authSubmitting = '1';
+        else delete form.dataset.authSubmitting;
+    }
+
+    function authFormHataBagBag(form) {
+        if (!form || form.dataset.authHataBound === '1') return;
+        form.dataset.authHataBound = '1';
+        form.addEventListener('input', function (e) {
+            var t = e.target;
+            if (!t || !t.classList || !t.classList.contains('form-input')) return;
+            t.classList.remove('form-input--hata');
+            t.removeAttribute('aria-invalid');
+            var grup = t.closest('.form-grup');
+            var hata = grup && grup.querySelector('.auth-alan-hata');
+            if (hata) {
+                hata.hidden = true;
+                hata.textContent = '';
+            }
+            var banner = form.querySelector('.auth-form-hata');
+            if (banner && !banner.hidden) {
+                banner.hidden = true;
+                banner.textContent = '';
+            }
+        });
+    }
+
+    function authBasariGoster(panelId, opts) {
+        opts = opts || {};
+        var panel = $(panelId);
+        if (!panel) return;
+        var baslik = panel.querySelector('.auth-basari__baslik');
+        var metin = panel.querySelector('.auth-basari__metin');
+        if (baslik && opts.baslik) baslik.textContent = opts.baslik;
+        if (metin && opts.metin) metin.textContent = opts.metin;
+        panel.hidden = false;
     }
 
     function sifreKurallarGuncelle(listeEl, password) {
@@ -1022,13 +1148,113 @@
         return !!(f.arama || f.sehir || f.kategoriId || f.grupId);
     }
 
+    var bolumScrollAnim = null;
+
+    function bolumScrollIptal() {
+        if (!bolumScrollAnim) return;
+        if (bolumScrollAnim.raf) cancelAnimationFrame(bolumScrollAnim.raf);
+        if (bolumScrollAnim.temizle) bolumScrollAnim.temizle();
+        bolumScrollAnim = null;
+    }
+
+    function bolumScrollHedefY(el) {
+        var margin = 0;
+        try {
+            margin = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0;
+        } catch (e) { /* ignore */ }
+        if (!margin) {
+            var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--aurix-nav-h')) || 92;
+            margin = navH + 12;
+        }
+        var y = window.pageYOffset + el.getBoundingClientRect().top - margin;
+        return Math.max(0, Math.round(y));
+    }
+
+    function softScrollToElement(el) {
+        if (!el) return;
+        var hedefY = bolumScrollHedefY(el);
+        var baslangicY = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var mesafe = hedefY - baslangicY;
+        if (Math.abs(mesafe) < 1) return;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            bolumScrollIptal();
+            window.scrollTo(0, hedefY);
+            return;
+        }
+
+        bolumScrollIptal();
+
+        var sure = 500;
+        var t0 = performance.now();
+        var aktif = true;
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function kullaniciMudahalesi() {
+            if (!aktif) return;
+            aktif = false;
+            bolumScrollIptal();
+        }
+
+        function klavyeMudahalesi(e) {
+            var k = e.key;
+            if (
+                k === 'ArrowUp' || k === 'ArrowDown' ||
+                k === 'PageUp' || k === 'PageDown' ||
+                k === 'Home' || k === 'End' ||
+                k === ' ' || k === 'Spacebar'
+            ) {
+                kullaniciMudahalesi();
+            }
+        }
+
+        var pasif = { passive: true, capture: true };
+        window.addEventListener('wheel', kullaniciMudahalesi, pasif);
+        window.addEventListener('touchstart', kullaniciMudahalesi, pasif);
+        window.addEventListener('keydown', klavyeMudahalesi, true);
+
+        function temizle() {
+            window.removeEventListener('wheel', kullaniciMudahalesi, pasif);
+            window.removeEventListener('touchstart', kullaniciMudahalesi, pasif);
+            window.removeEventListener('keydown', klavyeMudahalesi, true);
+        }
+
+        function kare(now) {
+            if (!aktif || !bolumScrollAnim) return;
+            var t = Math.min(1, (now - t0) / sure);
+            window.scrollTo(0, baslangicY + mesafe * easeInOutCubic(t));
+            if (t < 1) {
+                bolumScrollAnim.raf = requestAnimationFrame(kare);
+            } else {
+                aktif = false;
+                bolumScrollIptal();
+            }
+        }
+
+        bolumScrollAnim = { raf: requestAnimationFrame(kare), temizle: temizle };
+    }
+
     function scrollToBolum(id) {
-        sayfaGoster('ana-sayfa');
+        if (!id) return;
+        var zatenAna = state.aktifSayfa === 'ana-sayfa';
+        sayfaGoster('ana-sayfa', { skipScrollTop: true });
         navMenuKapat();
-        window.setTimeout(function () {
+
+        function calistir() {
             var el = document.getElementById(id);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 80);
+            if (el) softScrollToElement(el);
+        }
+
+        if (zatenAna) {
+            calistir();
+            return;
+        }
+        requestAnimationFrame(function () {
+            requestAnimationFrame(calistir);
+        });
     }
 
     function firmaBasHarfleri(ad) {
@@ -1083,7 +1309,7 @@
         var cls = yon === 'up'
             ? 'piyasa-kart__degisim--up'
             : (yon === 'down' ? 'piyasa-kart__degisim--down' : 'piyasa-kart__degisim--flat');
-        return { ok: ok, cls: cls, metin: k.degisim || '0,00%' };
+        return { ok: ok, cls: cls, metin: k.degisim || '—' };
     }
 
     function piyasaKartHtml(k) {
@@ -1093,8 +1319,8 @@
         return '<div class="piyasa-kart' + grupCls + premiumCls + '" data-piyasa="' + esc(k.id) + '">' +
             '<span class="piyasa-kart__etiket">' + esc(k.etiket) + '</span>' +
             '<div class="piyasa-kart__deger-satir">' +
-            '<span class="piyasa-kart__deger">' + esc(k.deger) + '</span>' +
-            '<span class="piyasa-kart__birim">' + esc(k.birim) + '</span>' +
+            '<span class="piyasa-kart__deger">' + esc((k.deger != null && String(k.deger).trim() !== '') ? k.deger : '—') + '</span>' +
+            '<span class="piyasa-kart__birim">' + esc(k.birim || '') + '</span>' +
             '</div>' +
             '<span class="piyasa-kart__degisim ' + d.cls + '">' + d.ok + esc(d.metin) + '</span>' +
             '</div>';
@@ -1134,22 +1360,64 @@
     var piyasaYuklemeTimeout = null;
     var piyasaVeriGeldi = false;
 
+    function listeSkeletonHtml(tip, adet) {
+        var n = adet || 3;
+        var cls = 'liste-skeleton-kart';
+        if (tip === 'firma') cls += ' liste-skeleton-kart--firma';
+        else if (tip === 'malzeme') cls += ' liste-skeleton-kart--malzeme';
+        else if (tip === 'piyasa') cls += ' liste-skeleton-kart--piyasa';
+        else cls += ' liste-skeleton-kart--is';
+        var html = '<div class="liste-skeleton" role="status" aria-busy="true" aria-label="Yükleniyor">';
+        var i;
+        for (i = 0; i < n; i++) {
+            html += '<div class="' + cls + '" aria-hidden="true">' +
+                (tip === 'firma' || tip === 'malzeme'
+                    ? '<div class="liste-skeleton__gorsel"></div>'
+                    : '') +
+                '<div class="liste-skeleton__govde">' +
+                '<div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div>' +
+                '<div class="liste-skeleton__cizgi"></div>' +
+                '<div class="liste-skeleton__cizgi liste-skeleton__cizgi--orta"></div>' +
+                '</div></div>';
+        }
+        return html + '</div>';
+    }
+
+    function listeBosHtml(opts) {
+        opts = opts || {};
+        var html = '<div class="liste-bos bos-durum" role="status">' +
+            '<p class="liste-bos__baslik">' + esc(opts.baslik || 'Kayıt bulunmuyor') + '</p>';
+        if (opts.metin) {
+            html += '<p class="liste-bos__metin">' + esc(opts.metin) + '</p>';
+        }
+        if (opts.ctaId && opts.ctaLabel) {
+            html += '<button type="button" class="btn btn--primary btn--sm liste-bos__cta" id="' +
+                esc(opts.ctaId) + '">' + esc(opts.ctaLabel) + '</button>';
+        }
+        return html + '</div>';
+    }
+
     function piyasaBosMesaj() {
-        return '<div class="piyasa-hata" role="status">Piyasa verileri güncellenemiyor.</div>';
+        return '<div class="piyasa-hata liste-bos" role="status">' +
+            '<p class="liste-bos__baslik">Piyasa verisi yok</p>' +
+            '<p class="liste-bos__metin">Şu an gösterilecek fiyat bulunmuyor. Biraz sonra tekrar deneyin.</p>' +
+            '</div>';
     }
 
     function renderPiyasaBandi() {
         var quotes = piyasaFiltreliKotasyonlar();
-        var html;
-        if (!quotes.length) {
-            html = piyasaVeriGeldi ? piyasaBosMesaj() : '<div class="piyasa-yukleniyor">Piyasa verileri yükleniyor…</div>';
-        } else {
-            var kartlar = quotes.map(piyasaKartHtml).join('');
-            html = kartlar + kartlar;
-        }
         ['piyasaBandi', 'piyasaBandiAna'].forEach(function (id) {
             var wrap = $(id);
-            if (wrap) wrap.innerHTML = html;
+            if (!wrap) return;
+            if (!quotes.length) {
+                if (!piyasaVeriGeldi && wrap.querySelector('.piyasa-kart')) return;
+                wrap.innerHTML = !piyasaVeriGeldi
+                    ? listeSkeletonHtml('piyasa', 4)
+                    : piyasaBosMesaj();
+                return;
+            }
+            var kartlar = quotes.map(piyasaKartHtml).join('');
+            wrap.innerHTML = kartlar + kartlar;
         });
     }
 
@@ -1170,9 +1438,14 @@
         if (!body) return;
         var filtered = quotes && quotes.length ? piyasaFiltreliKotasyonlar() : [];
         if (!filtered.length) {
-            body.innerHTML = piyasaVeriGeldi
-                ? '<div class="hero-terminal__yukleniyor">' + esc('Piyasa verileri güncellenemiyor.') + '</div>'
-                : '<div class="hero-terminal__yukleniyor">Piyasa verileri yükleniyor…</div>';
+            if (!piyasaVeriGeldi && body.querySelector('.terminal-row')) return;
+            if (!piyasaVeriGeldi) {
+                body.innerHTML = listeSkeletonHtml('piyasa', 3);
+                return;
+            }
+            body.innerHTML = '<div class="hero-terminal__yukleniyor liste-bos" role="status">' +
+                '<p class="liste-bos__baslik">Piyasa verisi yok</p>' +
+                '<p class="liste-bos__metin">Şu an gösterilecek fiyat bulunmuyor.</p></div>';
             return;
         }
         body.innerHTML = filtered.map(function (q) {
@@ -1181,10 +1454,12 @@
             var ok = yon === 'up' ? '▲ ' : (yon === 'down' ? '▼ ' : '');
             var grupCls = q.grup ? ' terminal-row--' + esc(q.grup) : '';
             var premiumCls = q.premium ? ' terminal-row--premium-esnaf' : '';
+            var birim = q.birim ? '<small>' + esc(q.birim) + '</small>' : '';
+            var deger = (q.deger != null && String(q.deger).trim() !== '') ? esc(q.deger) : '—';
             return '<div class="terminal-row' + grupCls + premiumCls + ' ' + cls + '" data-quote="' + esc(q.id) + '">' +
-                '<span class="terminal-row__sembol">' + esc(q.etiket) + '</span>' +
-                '<span class="terminal-row__fiyat">' + esc(q.deger) + '<small>' + esc(q.birim) + '</small></span>' +
-                '<span class="terminal-row__degisim">' + ok + esc(q.degisim || '') + '</span>' +
+                '<span class="terminal-row__sembol">' + esc(q.etiket || q.ad || '') + '</span>' +
+                '<span class="terminal-row__fiyat">' + deger + birim + '</span>' +
+                '<span class="terminal-row__degisim">' + ok + esc(q.degisim || '—') + '</span>' +
                 '</div>';
         }).join('');
     }
@@ -1659,6 +1934,7 @@
         }
 
         if (!window.AurixSupabase || typeof AurixSupabase.getirAcikIsTalepleri !== 'function') {
+            state.isTalepleriYukleniyor = false;
             state.isTalepleriHata = null;
             state.liveIsTalepleri = demoFallback();
             if (!state.liveIsTalepleri.length) {
@@ -1668,6 +1944,7 @@
             return Promise.resolve();
         }
         if (!AurixSupabase.baglantiHazirMi()) {
+            state.isTalepleriYukleniyor = false;
             state.isTalepleriHata = null;
             state.liveIsTalepleri = demoFallback();
             if (!state.liveIsTalepleri.length) {
@@ -1679,6 +1956,7 @@
         if (isTalepleriYukleInFlight) return isTalepleriYukleInFlight;
 
         state.isTalepleriYukleniyor = true;
+        renderIsTalepleri();
         var listePromise;
         if (window.AurixIsTalebiService && typeof AurixIsTalebiService.listele === 'function') {
             listePromise = AurixIsTalebiService.listele({
@@ -1734,6 +2012,7 @@
         var varsayilanHata = 'Firmalar yüklenemedi. Lütfen daha sonra tekrar deneyin.';
 
         if (!window.AurixSupabase || typeof AurixSupabase.getirDogrulanmisFirmalar !== 'function') {
+            state.firmalarYukleniyor = false;
             state.firmalarHata = 'Bağlantı kurulamadı. Sayfayı yenileyip tekrar deneyin.';
             state.liveFirmalar = [];
             renderVitrin();
@@ -1743,6 +2022,7 @@
             return Promise.resolve();
         }
         if (!AurixSupabase.baglantiHazirMi()) {
+            state.firmalarYukleniyor = false;
             state.firmalarHata = 'Bağlantı kurulamadı. Sayfayı yenileyip tekrar deneyin.';
             state.liveFirmalar = [];
             renderVitrin();
@@ -1754,6 +2034,8 @@
         if (firmalarYukleInFlight) return firmalarYukleInFlight;
 
         state.firmalarYukleniyor = true;
+        renderVitrin(false);
+        renderFirmaBolumleri();
         firmalarYukleInFlight = AurixSupabase.getirDogrulanmisFirmalar().then(function (res) {
             state.firmalarYukleniyor = false;
             firmalarYukleInFlight = null;
@@ -1829,7 +2111,7 @@
             '<div class="firma-kart__govde">' +
             '<div class="firma-kart__baslik-satir">' +
             '<h3 class="firma-kart__ad">' + esc(firma.ad) + '</h3>' +
-            '<span class="firma-kart__dogrulandi firma-kart__dogrulandi--inline">Doğrulandı</span>' +
+            '<span class="firma-kart__dogrulandi firma-kart__dogrulandi--inline">Yayında</span>' +
             '</div>' +
             firmaPuanEtiketiHtml(firma) +
             '<p class="firma-kart__hizmet">' + esc(kat.ad) + '</p>' +
@@ -1851,7 +2133,7 @@
     function firmaGuvenHtml(firma) {
         var puanHtml = firmaPuanEtiketiHtml(firma);
         if (firma.durum === 'onaylandi') {
-            return '<div class="firma-kart__puan-alan"><span class="firma-kart__dogrulandi">Doğrulandı</span>' +
+            return '<div class="firma-kart__puan-alan"><span class="firma-kart__dogrulandi">Yayında</span>' +
                 puanHtml + '</div>';
         }
         if (puanHtml) {
@@ -1869,9 +2151,9 @@
         var kat = kategoriBul(firma.kategoriId);
         var anaSayfa = !!opts.anaSayfa;
         var premiumCls = (!anaSayfa && firma.premium) ? ' firma-kart--premium' : '';
-        var partnerBadge = (!anaSayfa && firma.sponsor) ? '<span class="firma-kart__partner">PARTNER</span>' : '';
+        var partnerBadge = (!anaSayfa && firma.sponsor) ? '<span class="firma-kart__partner">ÖNE ÇIKAN</span>' : '';
         var dogrulandi = (!anaSayfa && firma.durum === 'onaylandi')
-            ? '<span class="firma-kart__dogrulandi">Doğrulandı</span>'
+            ? '<span class="firma-kart__dogrulandi">Yayında</span>'
             : (anaSayfa ? '' : '');
         var premiumEtiket = (!anaSayfa && firma.premium) ? '<span class="firma-kart__premium">PREMIUM</span>' : '';
         var gorselIcerik = firmaGorselAlaniHtml(firma, firma.ad, {
@@ -1915,7 +2197,7 @@
             ? '<img class="aurix-img-fallback" src="' + esc(logoSrc) + '" alt="" width="48" height="48" loading="lazy" decoding="async" data-remove-parent=".firma-kart__logo">'
             : '<span class="firma-kart__logo-harf">' + esc(firmaBasHarfleri(firma.ad)) + '</span>';
         var aciklama = (firma.aciklama || '').trim();
-        var dogrulandiBadge = '<span class="firma-kart__dogrulandi firma-kart__dogrulandi--vitrin">Doğrulandı</span>';
+        var dogrulandiBadge = '<span class="firma-kart__dogrulandi firma-kart__dogrulandi--vitrin">Yayında</span>';
 
         return '<article class="firma-kart firma-kart--vitrin" data-id="' + esc(firma.id) + '">' +
             '<div class="firma-kart__gorsel">' + gorselIcerik + '</div>' +
@@ -1998,6 +2280,16 @@
         AURIX_DATA.FIRMA_BOLUMLERI.forEach(function (bolum) {
             var el = $(bolum.gridId);
             if (!el) return;
+            if (state.firmalarYukleniyor) {
+                if (el.querySelector('.firma-kart')) return;
+                el.innerHTML = listeSkeletonHtml('firma', bolum.gridId === 'ureticilerGrid' ? 3 : 3);
+                return;
+            }
+            if (state.firmalarHata && !onayliFirmalar().length) {
+                el.innerHTML = '<p class="bolum-bos bolum-bos--hata" role="alert">' +
+                    esc(state.firmalarHata) + '</p>';
+                return;
+            }
             var limit = bolum.gridId === 'ureticilerGrid' ? 3 : 6;
             var list = firmalariBolumeGore(bolum.kategoriler, limit);
             var kapak = createKapakSirasi();
@@ -2008,7 +2300,10 @@
                         kapakAttrs: kapak.attrs(f)
                     });
                 }).join('')
-                : '<p class="bolum-bos">Henüz doğrulanmış firma bulunmuyor.</p>';
+                : listeBosHtml({
+                    baslik: 'Henüz yayında firma yok',
+                    metin: 'Yayındaki firmalar burada listelenir.'
+                });
             baglaKartEventleri(el);
         });
     }
@@ -2100,6 +2395,14 @@
             return;
         }
 
+        if (state.firmalarYukleniyor) {
+            if (sayac) sayac.textContent = '';
+            if (el.querySelector('.firma-kart')) return;
+            el.innerHTML = listeSkeletonHtml('firma', 6);
+            renderVitrinSayfalama(0, 1, state.vitrin.boyut || 9);
+            return;
+        }
+
         var list = siraliVitrinFirmalari(filtreliFirmalar());
         var boyut = state.vitrin.boyut || 9;
         var toplamSayfa = Math.max(1, Math.ceil(list.length / boyut));
@@ -2127,9 +2430,15 @@
 
         if (!sayfaList.length) {
             if (!onayliFirmalar().length) {
-                el.innerHTML = '<p class="bolum-bos">Henüz doğrulanmış firma bulunmuyor.</p>';
+                el.innerHTML = listeBosHtml({
+                    baslik: 'Henüz yayında firma yok',
+                    metin: 'Yayındaki firmalar burada listelenir.'
+                });
             } else {
-                el.innerHTML = '<div class="bos-durum vitrin-bos-durum"><div class="bos-durum__ikon">🔍</div><p>Aramanıza uygun firma bulunamadı.</p><p class="vitrin-bos-durum__alt">Filtreleri temizleyerek tekrar deneyin.</p></div>';
+                el.innerHTML = listeBosHtml({
+                    baslik: 'Sonuç bulunamadı',
+                    metin: 'Bu filtrelere uygun firma yok. Filtreleri değiştirip tekrar deneyin.'
+                });
             }
             renderVitrinSayfalama(list.length, state.vitrin.sayfa, boyut);
             return;
@@ -2250,15 +2559,28 @@
             return;
         }
 
+        if (state.isTalepleriYukleniyor) {
+            if (el.querySelector('.is-talep-kart')) return;
+            el.innerHTML = listeSkeletonHtml('is', 3);
+            return;
+        }
+
         var liste = onayliIsTalepleri();
         if (!liste.length) {
             var aktifFiltre = state.isTalebiFiltre || {};
             var filtreVarMi = !!(aktifFiltre.kategori || aktifFiltre.sehir || aktifFiltre.aciliyet);
             if (filtreVarMi) {
-                el.innerHTML = '<p class="bolum-bos">Bu filtrelerle eşleşen iş talebi bulunamadı. Filtreleri değiştirip tekrar deneyin.</p>';
+                el.innerHTML = listeBosHtml({
+                    baslik: 'Sonuç bulunamadı',
+                    metin: 'Bu filtrelere uygun iş talebi yok. Filtreleri değiştirip tekrar deneyin.'
+                });
             } else {
-                el.innerHTML = '<p class="bolum-bos">Henüz açık iş talebi bulunmuyor.</p>' +
-                    '<p class="bolum-bos"><button type="button" class="btn btn--ghost btn--sm" id="isTalepBosCta">İlk iş talebini oluştur</button></p>';
+                el.innerHTML = listeBosHtml({
+                    baslik: 'Henüz açık iş talebi yok',
+                    metin: 'İlk talebi oluşturarak firmalardan teklif almaya başlayabilirsiniz.',
+                    ctaId: 'isTalepBosCta',
+                    ctaLabel: 'İş Talebi Oluştur'
+                });
                 var ctaBtn = $('isTalepBosCta');
                 if (ctaBtn) ctaBtn.addEventListener('click', isTalepModalAc);
             }
@@ -2406,11 +2728,15 @@
         }
         if (!list.length) {
             var aramaVar = !!(state.malzeme.arama || state.malzeme.kategoriId);
-            grid.innerHTML = '<div class="bos-durum"><p>' +
-                esc(aramaVar
-                    ? 'Aramanıza uygun ürün bulunamadı.'
-                    : 'Henüz malzeme ilanı bulunmuyor.') +
-                '</p></div>';
+            grid.innerHTML = listeBosHtml(aramaVar
+                ? {
+                    baslik: 'Sonuç bulunamadı',
+                    metin: 'Bu filtrelere uygun malzeme yok. Filtreleri değiştirip tekrar deneyin.'
+                }
+                : {
+                    baslik: 'Henüz malzeme ilanı yok',
+                    metin: 'Onaylı malzeme ilanları burada listelenir.'
+                });
             return;
         }
         grid.innerHTML = list.map(malzemeKartHtml).join('');
@@ -2687,51 +3013,19 @@
     }
 
     function yukleAdminBekleyenFirmalar() {
-        if (!isAdminSession() || !window.AurixSupabase || typeof AurixSupabase.adminFirmalar !== 'function') {
-            return;
-        }
-        AurixSupabase.adminFirmalar('list').then(function (res) {
-            if (!res || !res.ok) {
-                state.adminBekleyenFirmalar = [];
-                state.adminBekleyenHata = (res && res.error)
-                    ? String(res.error)
-                    : 'Admin işlemleri için Edge Function deploy edilmeli.';
-                renderAdminTablo();
-                return;
-            }
-            state.adminBekleyenHata = null;
-            state.adminBekleyenFirmalar = res.data || [];
-            renderAdminTablo();
-        });
+        // Firma onay/ret işlemleri Yönetim Paneli'ndeki (admin_firma_* RPC) akışa taşındı.
+        if (!isAdminSession()) return;
+        state.adminBekleyenFirmalar = [];
+        state.adminBekleyenHata = 'Firma başvuruları Yönetim Paneli üzerinden yönetilir.';
+        renderAdminTablo();
     }
 
-    function adminSbOnayla(id, btn) {
-        if (!isAdminSession()) return;
-        if (btn) btn.disabled = true;
-        AurixSupabase.adminFirmalar('approve', { id: id }).then(function (res) {
-            if (btn) btn.disabled = false;
-            if (!res || !res.ok) {
-                toast((res && res.error) || 'Onay başarısız.', 'error');
-                return;
-            }
-            toast(res.message || 'Firma onaylandı.', 'success');
-            yukleAdminBekleyenFirmalar();
-            yukleCanliVerilerSupabase({ force: true });
-        });
+    function adminSbOnayla() {
+        toast('Firma onayı Yönetim Paneli üzerinden yapılır.', 'error');
     }
 
-    function adminSbReddet(id, btn) {
-        if (!isAdminSession()) return;
-        if (btn) btn.disabled = true;
-        AurixSupabase.adminFirmalar('reject', { id: id }).then(function (res) {
-            if (btn) btn.disabled = false;
-            if (!res || !res.ok) {
-                toast((res && res.error) || 'Red işlemi başarısız.', 'error');
-                return;
-            }
-            toast(res.message || 'Firma reddedildi.', 'success');
-            yukleAdminBekleyenFirmalar();
-        });
+    function adminSbReddet() {
+        toast('Firma reddi Yönetim Paneli üzerinden yapılır.', 'error');
     }
 
     function adminModDurumEtiket(durum) {
@@ -2888,7 +3182,6 @@
     function renderAdminUI() {
         var adminSayfa = document.querySelector('[data-sayfa="admin"]');
         var adminMi = isAdminSession();
-        renderDevAdminBanner();
         adminOnlyDomGuncelle(adminMi);
         if (adminSayfa) {
             /* Yetkisiz kullanıcıda admin DOM tamamen gizli kalsın */
@@ -3505,6 +3798,7 @@
         if (panelKayit) panelKayit.hidden = true;
         if (girisForm) girisForm.hidden = true;
         if (sifreSifirlaForm) sifreSifirlaForm.hidden = true;
+        if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
         if (sifreYenileForm) sifreYenileForm.hidden = true;
         if (basari) basari.hidden = false;
         girisModalGirisMetinGoster(false);
@@ -3524,8 +3818,12 @@
         var basari = $('sifreYenileBasari');
         if (girisForm) girisForm.hidden = false;
         if (sifreSifirlaForm) sifreSifirlaForm.hidden = true;
+        if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
         if (sifreYenileForm) sifreYenileForm.hidden = true;
         if (basari) basari.hidden = true;
+        authFormHataTemizle(girisForm);
+        authFormHataTemizle(sifreSifirlaForm);
+        authFormHataTemizle($('kayitForm'));
         girisModalGirisMetinGoster(false);
         var modal = $('girisModal');
         if (modal) modal.setAttribute('data-uyelik-mod', hedef);
@@ -3545,6 +3843,7 @@
         if (panelKayit) panelKayit.hidden = true;
         if (girisForm) girisForm.hidden = true;
         if (sifreSifirlaForm) sifreSifirlaForm.hidden = true;
+        if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
         if (sifreYenileForm) sifreYenileForm.hidden = false;
         if (basari) basari.hidden = true;
         girisModalGirisMetinGoster(false);
@@ -3770,14 +4069,89 @@
         AurixUtils.refreshFirmaGorselleri($('detayModal'));
     }
 
+    var modalGecisTimerleri = {};
+
+    function modalGecisliMi(id) {
+        return id === 'girisModal' || id === 'isTalepModal';
+    }
+
+    function modalGecisReducedMotion() {
+        try {
+            return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function modalGecisTemizle(id) {
+        if (modalGecisTimerleri[id]) {
+            clearTimeout(modalGecisTimerleri[id]);
+            modalGecisTimerleri[id] = null;
+        }
+    }
+
     function modalAc(id) {
         var el = $(id);
-        if (el) { el.classList.add('modal--acik'); document.body.classList.add('modal-acik'); }
+        if (!el) return;
+        if (modalGecisliMi(id)) {
+            modalGecisTemizle(id);
+            el.classList.remove('modal--kapanıyor');
+            el.classList.add('modal--acik');
+            el.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('modal-acik');
+            if (modalGecisReducedMotion()) {
+                el.classList.add('modal--gorunur');
+                return;
+            }
+            el.classList.remove('modal--gorunur');
+            void el.offsetWidth;
+            requestAnimationFrame(function () {
+                if (el.classList.contains('modal--acik') && !el.classList.contains('modal--kapanıyor')) {
+                    el.classList.add('modal--gorunur');
+                }
+            });
+            return;
+        }
+        el.classList.add('modal--acik');
+        document.body.classList.add('modal-acik');
     }
 
     function modalKapat(id) {
         var el = $(id);
-        if (el) { el.classList.remove('modal--acik'); document.body.classList.remove('modal-acik'); }
+        if (!el) return;
+
+        function modalKapatBitir() {
+            modalGecisTemizle(id);
+            el.classList.remove('modal--acik', 'modal--gorunur', 'modal--kapanıyor');
+            el.setAttribute('aria-hidden', 'true');
+            if (!document.querySelector('.modal.modal--acik')) {
+                document.body.classList.remove('modal-acik');
+            }
+            if (id === 'mesajSohbetModal' && window.AurixMesajlasma &&
+                typeof AurixMesajlasma.onModalClosed === 'function') {
+                AurixMesajlasma.onModalClosed();
+            }
+            if (id === 'detayModal') {
+                syncFirmaUrl(null, { replace: true });
+            }
+        }
+
+        if (modalGecisliMi(id) && el.classList.contains('modal--acik')) {
+            if (modalGecisReducedMotion() || el.classList.contains('modal--kapanıyor')) {
+                if (el.classList.contains('modal--kapanıyor') && !modalGecisReducedMotion()) {
+                    return;
+                }
+                modalKapatBitir();
+                return;
+            }
+            el.classList.remove('modal--gorunur');
+            el.classList.add('modal--kapanıyor');
+            modalGecisTimerleri[id] = setTimeout(modalKapatBitir, 220);
+            return;
+        }
+
+        el.classList.remove('modal--acik');
+        document.body.classList.remove('modal-acik');
         if (id === 'mesajSohbetModal' && window.AurixMesajlasma &&
             typeof AurixMesajlasma.onModalClosed === 'function') {
             AurixMesajlasma.onModalClosed();
@@ -3958,7 +4332,7 @@
         else navMenuAc();
     }
 
-    function sayfaGoster(id) {
+    function sayfaGoster(id, opts) {
         if (id === 'giris' || id === 'kayit') {
             navMenuKapat();
             uyelikModalAc(id === 'giris' ? 'giris' : 'kayit');
@@ -4035,7 +4409,9 @@
         document.querySelectorAll('[data-nav]').forEach(function (n) {
             n.classList.toggle('nav__link--aktif', n.getAttribute('data-nav') === id);
         });
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!(opts && opts.skipScrollTop)) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         if (id === 'admin') {
             if (window.AurixAdmin && typeof AurixAdmin.panelAc === 'function') {
                 AurixAdmin.panelAc();
@@ -4079,8 +4455,17 @@
 
     function kayitGonder(e) {
         e.preventDefault();
+        var form = $('kayitForm') || (e.target && e.target.closest ? e.target.closest('form') : e.target);
+        var submitBtn = $('kayitBtn') || (form && form.querySelector
+            ? form.querySelector('[type="submit"]')
+            : null);
+        if (authFormBusyMi(form, submitBtn)) return;
+
+        authFormHataBagBag(form);
+        authFormHataTemizle(form);
+
         if (!window.AuthService || typeof AuthService.signUp !== 'function') {
-            toast('Üyelik servisi hazır değil. Sayfayı yenileyip tekrar deneyin.', 'error');
+            authFormHata(form, 'Üyelik servisi hazır değil. Sayfayı yenileyip tekrar deneyin.');
             return;
         }
         var adSoyad = ($('kayitAdSoyad') && $('kayitAdSoyad').value || '').trim();
@@ -4089,15 +4474,20 @@
         var sifreTekrar = ($('kayitSifreTekrar') && $('kayitSifreTekrar').value || '');
         var hesapTipiEl = document.querySelector('input[name="kayitHesapTipi"]:checked');
         var hesapTipi = (hesapTipiEl && hesapTipiEl.value === 'firma') ? 'firma' : 'bireysel';
+        var hataCtx = {
+            form: form,
+            adId: 'kayitAdSoyad',
+            emailId: 'kayitEmail',
+            sifreId: 'kayitSifre',
+            sifreTekrarId: 'kayitSifreTekrar'
+        };
 
         if (typeof AuthService.sifreGecerliMi === 'function' && !AuthService.sifreGecerliMi(sifre)) {
-            toast(AuthService.sifreGecersizMesaji(sifre), 'error');
+            authHataYerlestir(hataCtx, AuthService.sifreGecersizMesaji(sifre));
             return;
         }
 
-        var submitBtn = $('kayitBtn') || (e.target && e.target.querySelector
-            ? e.target.querySelector('[type="submit"]')
-            : null);
+        authFormBusyAyarla(form, true);
         authBtnYukle(submitBtn, true);
 
         AuthService.signUp({
@@ -4107,9 +4497,10 @@
             passwordAgain: sifreTekrar,
             hesapTipi: hesapTipi
         }).then(function (res) {
+            authFormBusyAyarla(form, false);
             authBtnYukle(submitBtn, false);
             if (!res || !res.ok) {
-                toast((res && res.error) || 'Kayıt başarısız.', 'error');
+                authHataYerlestir(hataCtx, (res && res.error) || 'Kayıt tamamlanamadı.');
                 if (res && res.alreadyRegistered) {
                     if ($('girisEmail')) $('girisEmail').value = res.email || email;
                     uyelikSekmeSec('giris');
@@ -4126,11 +4517,11 @@
             /* Session yoksa firma insert YAPILMAZ — pendingFirmaBasvurusu bekler */
             if (res.needsEmailConfirmation) {
                 emailDogrulamaBekleyenGoster(res.email || email);
-                toast(res.message || 'Doğrulama e-postası gönderildi.', 'success');
+                toast(authKullaniciMesaji(res.message, 'Doğrulama bağlantısı e-postanıza gönderildi.'), 'success');
                 return;
             }
             modalKapat('girisModal');
-            toast((res && res.message) || 'Hoş geldiniz.', 'success');
+            toast(authKullaniciMesaji((res && res.message), 'Hesabınız oluşturuldu. Hoş geldiniz.'), 'success');
             pendingFirmaGonder().then(function () {
                 if (hesapTipi === 'firma' || (res && res.hesapNiyeti === 'firma')) {
                     firmaBasvuruModalAc();
@@ -4139,13 +4530,9 @@
                 }
             });
         }).catch(function (err) {
+            authFormBusyAyarla(form, false);
             authBtnYukle(submitBtn, false);
-            toast(
-                (window.AuthService && AuthService.turkceAuthHata)
-                    ? AuthService.turkceAuthHata(err)
-                    : 'İnternet bağlantınızı kontrol edin.',
-                'error'
-            );
+            authHataYerlestir(hataCtx, err);
         });
     }
 
@@ -4419,7 +4806,7 @@
         if (!firma) return;
         firma.sponsor = !firma.sponsor;
         StorageAdapter.save(state.firmalar);
-        toast(firma.ad + ' — Partner ' + (firma.sponsor ? 'açıldı' : 'kapatıldı'), 'success');
+        toast(firma.ad + ' — Öne Çıkan ' + (firma.sponsor ? 'açıldı' : 'kapatıldı'), 'success');
         tumunuRenderEt();
     }
 
@@ -4463,10 +4850,6 @@
     }
 
     function adminCikis() {
-        if (devAdminMode) {
-            devAdminCikis();
-            return;
-        }
         AuthService.signOut();
         renderAdminUI();
         renderNavAuth();
@@ -4495,7 +4878,6 @@
             ? AuthService.init()
             : Promise.resolve(null);
 
-        initDevAdminMode();
         initDemoVideoMode();
         StorageAdapter.init();
         initModerationQueues();
@@ -4812,29 +5194,39 @@
 
         var girisForm = $('girisForm');
         if (girisForm) {
+            authFormHataBagBag(girisForm);
             girisForm.addEventListener('submit', function (e) {
                 e.preventDefault();
+                var btn = $('girisBtn');
+                if (authFormBusyMi(girisForm, btn)) return;
+                authFormHataTemizle(girisForm);
+                var hataCtx = {
+                    form: girisForm,
+                    emailId: 'girisEmail',
+                    sifreId: 'girisSifre'
+                };
                 if (!window.AuthService || typeof AuthService.signIn !== 'function') {
-                    toast('Giriş servisi hazır değil.', 'error');
+                    authFormHata(girisForm, 'Giriş servisi hazır değil. Sayfayı yenileyip tekrar deneyin.');
                     return;
                 }
                 var email = $('girisEmail') ? $('girisEmail').value : '';
                 var sifre = $('girisSifre') ? $('girisSifre').value : '';
-                var btn = $('girisBtn');
+                authFormBusyAyarla(girisForm, true);
                 authBtnYukle(btn, true);
                 AuthService.signIn(email, sifre).then(function (result) {
+                    authFormBusyAyarla(girisForm, false);
                     authBtnYukle(btn, false);
                     if (!result || !result.ok) {
                         if (result && result.needsEmailConfirmation) {
                             emailDogrulamaBekleyenGoster(result.email || email);
-                            toast(result.error || 'Lütfen e-posta adresinizi doğrulayın.', 'info');
+                            toast(authKullaniciMesaji(result.error, 'Lütfen e-posta adresinizi doğrulayın.'), 'info');
                             return;
                         }
-                        toast((result && result.error) || 'Giriş başarısız.', 'error');
+                        authHataYerlestir(hataCtx, (result && result.error) || 'Giriş yapılamadı.');
                         return;
                     }
                     modalKapat('girisModal');
-                    toast((result && result.message) || 'Hoş geldiniz.', 'success');
+                    toast(authKullaniciMesaji((result && result.message), 'Giriş başarılı. Hoş geldiniz.'), 'success');
                     pendingFirmaGonder().then(function () {
                         var pendingIs = false;
                         try { pendingIs = localStorage.getItem('aurix_pending_is_talep') === '1'; } catch (eP) { pendingIs = false; }
@@ -4847,13 +5239,9 @@
                         paneleYonlendir();
                     });
                 }).catch(function (err) {
+                    authFormBusyAyarla(girisForm, false);
                     authBtnYukle(btn, false);
-                    toast(
-                        (window.AuthService && AuthService.turkceAuthHata)
-                            ? AuthService.turkceAuthHata(err)
-                            : 'İnternet bağlantınızı kontrol edin.',
-                        'error'
-                    );
+                    authHataYerlestir(hataCtx, err);
                 });
             });
         }
@@ -4908,7 +5296,9 @@
                 girisForm.hidden = true;
                 if (sifreYenileForm) sifreYenileForm.hidden = true;
                 if ($('sifreYenileBasari')) $('sifreYenileBasari').hidden = true;
+                if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
                 sifreSifirlaForm.hidden = false;
+                authFormHataTemizle(sifreSifirlaForm);
                 girisModalGirisMetinGoster(false);
                 var ge = $('girisEmail');
                 var se = $('sifreSifirlaEmail');
@@ -4920,73 +5310,98 @@
                 sifreSifirlaForm.hidden = true;
                 if (sifreYenileForm) sifreYenileForm.hidden = true;
                 if ($('sifreYenileBasari')) $('sifreYenileBasari').hidden = true;
+                if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
                 girisForm.hidden = false;
                 girisModalGirisMetinGoster(true);
             });
         }
         if (sifreSifirlaForm) {
+            authFormHataBagBag(sifreSifirlaForm);
             sifreSifirlaForm.addEventListener('submit', function (e) {
                 e.preventDefault();
+                var btn = $('sifreSifirlaBtn') || e.target.querySelector('[type="submit"]');
+                if (authFormBusyMi(sifreSifirlaForm, btn)) return;
+                authFormHataTemizle(sifreSifirlaForm);
+                var hataCtx = { form: sifreSifirlaForm, emailId: 'sifreSifirlaEmail' };
                 if (!window.AuthService || typeof AuthService.resetPasswordForEmail !== 'function') {
-                    toast('Şifre sıfırlama servisi hazır değil.', 'error');
+                    authFormHata(sifreSifirlaForm, 'Şifre sıfırlama servisi hazır değil. Sayfayı yenileyip tekrar deneyin.');
                     return;
                 }
                 var email = ($('sifreSifirlaEmail') && $('sifreSifirlaEmail').value) || '';
-                var btn = $('sifreSifirlaBtn') || e.target.querySelector('[type="submit"]');
+                authFormBusyAyarla(sifreSifirlaForm, true);
                 authBtnYukle(btn, true);
                 AuthService.resetPasswordForEmail(email).then(function (res) {
+                    authFormBusyAyarla(sifreSifirlaForm, false);
                     authBtnYukle(btn, false);
                     if (!res || !res.ok) {
-                        toast((res && res.error) || 'İşlem başarısız.', 'error');
+                        authHataYerlestir(hataCtx, (res && res.error) || 'Bağlantı gönderilemedi.');
                         return;
                     }
-                    toast(res.message || 'Şifre sıfırlama bağlantısı gönderildi.', 'success');
                     sifreSifirlaForm.hidden = true;
-                    if (girisForm) girisForm.hidden = false;
+                    if (girisForm) girisForm.hidden = true;
+                    if (sifreYenileForm) sifreYenileForm.hidden = true;
+                    if ($('sifreYenileBasari')) $('sifreYenileBasari').hidden = true;
+                    authBasariGoster('sifreSifirlaBasari', {
+                        baslik: 'Bağlantı gönderildi',
+                        metin: authKullaniciMesaji(res.message, 'Şifre sıfırlama bağlantısını e-posta kutunuzda kontrol edin.')
+                    });
+                    girisModalGirisMetinGoster(false);
                 }).catch(function (err) {
+                    authFormBusyAyarla(sifreSifirlaForm, false);
                     authBtnYukle(btn, false);
-                    toast(
-                        (window.AuthService && AuthService.turkceAuthHata)
-                            ? AuthService.turkceAuthHata(err)
-                            : 'İnternet bağlantınızı kontrol edin.',
-                        'error'
-                    );
+                    authHataYerlestir(hataCtx, err);
                 });
             });
         }
+        var sifreSifirlaBasariGirisBtn = $('sifreSifirlaBasariGirisBtn');
+        if (sifreSifirlaBasariGirisBtn) {
+            sifreSifirlaBasariGirisBtn.addEventListener('click', function () {
+                if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
+                if (sifreSifirlaForm) sifreSifirlaForm.hidden = true;
+                if (sifreYenileForm) sifreYenileForm.hidden = true;
+                if ($('sifreYenileBasari')) $('sifreYenileBasari').hidden = true;
+                if (girisForm) girisForm.hidden = false;
+                girisModalGirisMetinGoster(true);
+            });
+        }
         if (sifreYenileForm) {
+            authFormHataBagBag(sifreYenileForm);
             sifreYenileForm.addEventListener('submit', function (e) {
                 e.preventDefault();
+                var btn = $('sifreYenileBtn');
+                if (authFormBusyMi(sifreYenileForm, btn)) return;
+                authFormHataTemizle(sifreYenileForm);
+                var hataCtx = {
+                    form: sifreYenileForm,
+                    sifreId: 'sifreYenileYeni',
+                    sifreTekrarId: 'sifreYenileTekrar'
+                };
                 if (!window.AuthService || typeof AuthService.updatePassword !== 'function') {
-                    toast('Şifre güncelleme servisi hazır değil.', 'error');
+                    authFormHata(sifreYenileForm, 'Şifre güncelleme servisi hazır değil. Sayfayı yenileyip tekrar deneyin.');
                     return;
                 }
                 var yeni = ($('sifreYenileYeni') && $('sifreYenileYeni').value) || '';
                 var tekrar = ($('sifreYenileTekrar') && $('sifreYenileTekrar').value) || '';
                 if (typeof AuthService.sifreGecerliMi === 'function' && !AuthService.sifreGecerliMi(yeni)) {
-                    toast(AuthService.sifreGecersizMesaji(yeni), 'error');
+                    authHataYerlestir(hataCtx, AuthService.sifreGecersizMesaji(yeni));
                     return;
                 }
-                var btn = $('sifreYenileBtn');
+                authFormBusyAyarla(sifreYenileForm, true);
                 authBtnYukle(btn, true);
                 AuthService.updatePassword(yeni, tekrar).then(function (res) {
+                    authFormBusyAyarla(sifreYenileForm, false);
                     authBtnYukle(btn, false);
                     if (!res || !res.ok) {
-                        toast((res && res.error) || 'Şifre güncellenemedi.', 'error');
+                        authHataYerlestir(hataCtx, (res && res.error) || 'Şifre güncellenemedi.');
                         return;
                     }
                     sifreYenileForm.reset();
                     sifreKurallarGuncelle($('sifreYenileKurallar'), '');
-                    toast(res.toast || res.message || 'Yeni şifreniz kaydedildi.', 'success');
                     sifreYenileBasariGoster();
                 }).catch(function (err) {
+                    authFormBusyAyarla(sifreYenileForm, false);
                     authBtnYukle(btn, false);
-                    toast(
-                        (window.AuthService && AuthService.turkceAuthHata)
-                            ? AuthService.turkceAuthHata(err)
-                            : 'İnternet bağlantınızı kontrol edin.',
-                        'error'
-                    );
+                    authHataYerlestir(hataCtx, err);
                 });
             });
         }
@@ -5086,17 +5501,22 @@
 
         // Form
         var kayitForm = $('kayitForm');
-        if (kayitForm) kayitForm.addEventListener('submit', kayitGonder);
+        if (kayitForm) {
+            authFormHataBagBag(kayitForm);
+            kayitForm.addEventListener('submit', kayitGonder);
+        }
         var firmaBasvuruForm = $('firmaBasvuruForm');
         if (firmaBasvuruForm) firmaBasvuruForm.addEventListener('submit', firmaBasvuruGonder);
         baglaFirmaTelInput();
 
-        var isTalepAcBtn = $('isTalepAcBtn');
-        if (isTalepAcBtn && !isTalepAcBtn.getAttribute('data-it-bound')) {
-            isTalepAcBtn.addEventListener('click', function () {
-                isTalepModalAc();
-            });
-        }
+        ['isTalepAcBtn', 'mobilIsTalepCta'].forEach(function (id) {
+            var isTalepAcBtn = $(id);
+            if (isTalepAcBtn && !isTalepAcBtn.getAttribute('data-it-bound')) {
+                isTalepAcBtn.addEventListener('click', function () {
+                    isTalepModalAc();
+                });
+            }
+        });
         initIsTalebiFiltreler();
         document.addEventListener('aurix:is-talebi-yayinlandi', function () {
             yukleAcikIsTalepleriSupabase();
@@ -5128,18 +5548,6 @@
         if (adminSilOnay) adminSilOnay.addEventListener('click', adminSilOnayla);
         var adminPanelCikis = $('adminPanelCikisBtn');
         if (adminPanelCikis) adminPanelCikis.addEventListener('click', adminCikis);
-        var adminTokenBtn = $('adminTokenBtn');
-        if (adminTokenBtn) {
-            adminTokenBtn.addEventListener('click', function () {
-                var token = window.prompt('Admin token girin (URL’ye yazmayın)');
-                if (token && window.AurixSupabase) {
-                    if (AurixSupabase.setAdminToken) AurixSupabase.setAdminToken(token);
-                    else if (AurixSupabase.setAdminDemoToken) AurixSupabase.setAdminDemoToken(token);
-                    toast('Admin token oturuma kaydedildi.', 'info');
-                    yukleAdminBekleyenFirmalar();
-                }
-            });
-        }
         var adminYenile = $('adminBekleyenYenileBtn');
         if (adminYenile) {
             adminYenile.addEventListener('click', function () {
@@ -5213,10 +5621,6 @@
             }
         });
 
-        /* ?devAdmin=1 açık admin niyeti; firma/demo route varken paneli zorlama */
-        if (devAdminMode && isAdminSession() && !firmaProfilRouteIsteniyorMu()) {
-            sayfaGoster('admin');
-        }
     }
 
     // Global (HTML onclick yerine event delegation tercih edildi; geriye dönük)

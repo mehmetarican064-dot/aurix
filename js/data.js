@@ -234,7 +234,7 @@ window.AURIX_DATA = {
     ],
 
     NEDEN_AURIX: [
-        { ikon: 'shield', baslik: 'Doğrulanmış Firmalar', metin: 'Firma başvuruları, paylaşılan bilgiler incelendikten sonra onaylanır.' },
+        { ikon: 'shield', baslik: 'Yayındaki Firmalar', metin: 'Firma başvuruları, paylaşılan bilgiler incelendikten sonra onaylanır.' },
         { ikon: 'teklif', baslik: 'Teklif Toplama', metin: 'Açık iş taleplerine birden fazla firmadan teklif toplayın.' },
         { ikon: 'guven', baslik: 'Güvenli İş Süreci', metin: 'İş talepleri ve teklifler AURIX üzerinden yürütülür. Onaylı firma yapısı ve kayıtlı işlem akışı, tarafların süreci daha düzenli yönetmesini sağlar.' },
         { ikon: 'ag', baslik: 'Profesyonel Ağ', metin: 'Kuyumculuk sektöründeki üretici, atölye ve tedarikçiler tek profesyonel ağda.' }

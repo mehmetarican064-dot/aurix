@@ -225,8 +225,12 @@
             } catch (e2) { /* ignore */ }
             var giris = document.getElementById('girisModal');
             if (giris) {
+                giris.classList.remove('modal--kapanıyor');
                 giris.classList.add('modal--acik');
                 document.body.classList.add('modal-acik');
+                requestAnimationFrame(function () {
+                    giris.classList.add('modal--gorunur');
+                });
                 return;
             }
             var btn = document.getElementById('navGirisBtn') ||
@@ -247,6 +251,11 @@
         el.classList.add('modal--acik');
         el.setAttribute('aria-hidden', 'false');
         document.body.classList.add('modal-acik');
+        if (el.id === 'girisModal' || el.id === 'isTalepModal') {
+            requestAnimationFrame(function () {
+                el.classList.add('modal--gorunur');
+            });
+        }
     }
 
     function modalKapat(id) {
@@ -258,7 +267,7 @@
         if (typeof global.modalKapat === 'function') {
             try { global.modalKapat(el.id || id); return; } catch (e2) { /* fall */ }
         }
-        el.classList.remove('modal--acik');
+        el.classList.remove('modal--acik', 'modal--gorunur', 'modal--kapanıyor');
         el.setAttribute('aria-hidden', 'true');
         document.body.classList.remove('modal-acik');
     }
@@ -1858,14 +1867,16 @@
         bindOnce();
         pruneDrafts();
 
-        var acBtn = document.getElementById('isTalepAcBtn');
-        if (acBtn && !acBtn.getAttribute('data-it-bound')) {
-            acBtn.setAttribute('data-it-bound', '1');
-            acBtn.addEventListener('click', function (e) {
-                e.preventDefault();
-                openCreate();
-            });
-        }
+        ['isTalepAcBtn', 'mobilIsTalepCta'].forEach(function (id) {
+            var acBtn = document.getElementById(id);
+            if (acBtn && !acBtn.getAttribute('data-it-bound')) {
+                acBtn.setAttribute('data-it-bound', '1');
+                acBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    openCreate();
+                });
+            }
+        });
 
         var taleplerimBtn = document.getElementById('isTaleplerimBtn');
         if (taleplerimBtn && !taleplerimBtn.getAttribute('data-it-bound')) {

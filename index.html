@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://svsouqnhtlpcpdvqahmd.supabase.co; connect-src 'self' https://svsouqnhtlpcpdvqahmd.supabase.co wss://svsouqnhtlpcpdvqahmd.supabase.co https://finans.truncgil.com; object-src 'none'; base-uri 'self'; form-action 'self'">
     <title>AURIX B2B | Kuyumculuk İş Ağı — Atölye, Fason Üretim ve İş Talepleri</title>
     <meta name="description" content="AURIX B2B — Kuyumculuk sektöründe iş al, iş ver, teklif topla. Atölye iş talepleri, fason üretim, döküm, mıhlama, CAD ve malzeme tedariki tek profesyonel ağda.">
     <meta name="keywords" content="Kuyumculuk B2B, Atölye İş Talepleri, Fason Üretim, Kuyumculuk Platformu, Döküm, Mıhlama, CAD Matrix Rhino, Taş Tedarik, Malzeme Pazarı, Kuyumculuk İş Ağı, AURIX">
@@ -61,7 +62,9 @@
           "url": "https://aurixb2b.com/",
           "name": "AURIX B2B",
           "description": "Kuyumculuk B2B: atölye iş talepleri, fason üretim, teklif ve malzeme pazarı.",
-          "publisher": { "@id": "https://aurixb2b.com/#organization" },
+          "publisher": {
+            "@id": "https://aurixb2b.com/#organization"
+          },
           "inLanguage": "tr-TR"
         }
       ]
@@ -71,9 +74,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://svsouqnhtlpcpdvqahmd.supabase.co" crossorigin>
-    <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=41">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css?v=64">
     <link rel="stylesheet" href="css/is-talebi.css?v=44">
     <link rel="stylesheet" href="css/admin.css?v=27">
 </head>
@@ -108,40 +110,94 @@
     </header>
     <div class="nav__backdrop" id="navBackdrop" hidden aria-hidden="true"></div>
 
-    <div id="devAdminBanner" class="dev-admin-banner" hidden role="alert">
-        <p class="dev-admin-banner__metin">Geçici admin (?devAdmin=1). Onay/red yalnızca sunucu tarafı admin fonksiyonu ile yapılır. Token oturuma yazılır; URL’ye eklenmez.</p>
-    </div>
-
     <!-- ===================== ANA SAYFA ===================== -->
     <div class="sayfa sayfa--aktif" data-sayfa="ana-sayfa">
 
         <!-- 1. HERO -->
         <section class="hero hero--ticaret" aria-labelledby="heroBaslik">
-            <div class="kapsayici hero--ticaret__wrap">
-                <div class="hero--ticaret__icerik">
-                    <span class="hero--ticaret__rozet">Profesyonel B2B Ağ</span>
-                    <h1 id="heroBaslik" class="hero--ticaret__baslik">Kuyumculuk Sektörünün Profesyonel İş Platformu</h1>
-                    <p class="hero--ticaret__metin">AURIX; kuyumcular, üreticiler, atölyeler ve tedarikçiler için iş talebi oluşturma, firma bulma ve teklif alma platformudur.</p>
-                    <div class="hero--ticaret__arama-blok">
-                        <label class="hero-sr-only" for="heroArama">Hangi işi, firmayı veya malzemeyi arıyorsunuz?</label>
-                        <input type="search" class="hero--ticaret__arama-input" id="heroArama" placeholder="Hangi işi, firmayı veya malzemeyi arıyorsunuz?" autocomplete="off">
-                        <div class="hero--ticaret__hizli-chips" role="group" aria-label="Hızlı kategori seçimi">
-                            <button type="button" class="hero-hizli-chip" data-hero-kat="cizimci">CAD Çizim</button>
-                            <button type="button" class="hero-hizli-chip" data-hero-kat="dokumcu">Döküm</button>
-                            <button type="button" class="hero-hizli-chip" data-hero-kat="mumcu">Mum Basım</button>
-                            <button type="button" class="hero-hizli-chip" data-hero-kat="mihlamaci">Mıhlama</button>
-                            <button type="button" class="hero-hizli-chip" data-hero-kat="lazer">Lazer</button>
-                            <button type="button" class="hero-hizli-chip" data-hero-nav="malzeme">Malzeme</button>
+            <div class="hero--ticaret__shell">
+                <div class="hero--ticaret__grid">
+                    <div class="hero--ticaret__left">
+                        <p class="hero--ticaret__eyebrow">İş Talebi · Firma · Piyasa · Malzeme</p>
+
+                        <h1 id="heroBaslik" class="hero--ticaret__title">
+                            <span class="hero--ticaret__title-line">Kuyumculuk Sektörünün</span>
+                            <span class="hero--ticaret__title-line">Profesyonel İş Platformu</span>
+                        </h1>
+
+                        <p class="hero--ticaret__lead">İş talepleri oluşturun, güvenilir firmalara ulaşın, teklifleri yönetin ve kuyumculuk piyasasını tek platformdan takip edin.</p>
+
+                        <form class="hero--ticaret__search" role="search" action="#" method="get" id="heroAramaForm">
+                            <label class="hero-sr-only" for="heroArama">İş, firma veya malzeme ara</label>
+                            <span class="hero--ticaret__search-icon" aria-hidden="true">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                            </span>
+                            <input type="search" class="hero--ticaret__search-input" id="heroArama" name="q" placeholder="İş, firma veya malzeme ara..." autocomplete="off">
+                            <button type="submit" class="hero--ticaret__search-btn" id="heroAramaBtn">Ara</button>
+                        </form>
+
+                        <div class="hero--ticaret__cta">
+                            <button type="button" class="btn btn--primary hero--ticaret__btn hero--ticaret__btn--primary" id="isTalepAcBtn">İş Talebi Oluştur</button>
+                            <button type="button" class="btn hero--ticaret__btn hero--ticaret__btn--secondary" data-scroll="acik-is-talepleri">Platformu Keşfet</button>
                         </div>
+
+                        <ul class="hero--ticaret__trust" aria-label="Platform güven işaretleri">
+                            <li class="hero--ticaret__trust-item">Yayındaki Firmalar</li>
+                            <li class="hero--ticaret__trust-item">Kayıtlı Teklif Süreci</li>
+                            <li class="hero--ticaret__trust-item">Canlı Piyasa Verileri</li>
+                        </ul>
                     </div>
-                    <div class="hero--ticaret__aksiyon hero--ticaret__aksiyon--ikili">
-                        <button type="button" class="btn btn--primary hero--ticaret__btn hero--ticaret__btn--zarif" id="isTalepAcBtn">İş Talebi Oluştur</button>
-                        <button type="button" class="btn btn--ghost hero--ticaret__btn hero--ticaret__btn--zarif" id="isTaleplerimBtn">Taleplerim</button>
-                        <button type="button" class="btn btn--ghost hero--ticaret__btn hero--ticaret__btn--zarif" data-nav="firmalar">Firma Bul</button>
-                    </div>
+
+                    <aside class="hero--ticaret__today" aria-labelledby="heroTodayBaslik">
+                        <header class="hero--ticaret__today-head">
+                            <div class="hero--ticaret__today-head-text">
+                                <h2 id="heroTodayBaslik" class="hero--ticaret__today-title">Canlı Piyasa Merkezi</h2>
+                            </div>
+                            <div class="hero--ticaret__today-meta">
+                                <time class="hero--ticaret__today-stamp" id="heroTodayStamp" datetime="">--:--</time>
+                                <span class="hero--ticaret__live" aria-label="Canlı">
+                                    <span class="hero--ticaret__live-dot" aria-hidden="true"></span>
+                                    Canlı
+                                </span>
+                            </div>
+                        </header>
+
+                        <ul class="hero--ticaret__rates" id="heroTodayRates">
+                            <li class="hero--ticaret__rate hero--ticaret__rate--featured" data-hero-quote="hasAltin">
+                                <span class="hero--ticaret__rate-name">Has Altın</span>
+                                <span class="hero--ticaret__rate-value" data-hero-quote-value>—</span>
+                                <span class="hero--ticaret__rate-delta" data-hero-quote-delta>—</span>
+                            </li>
+                            <li class="hero--ticaret__rate" data-hero-quote="dolar">
+                                <span class="hero--ticaret__rate-name">USD / TRY</span>
+                                <span class="hero--ticaret__rate-value" data-hero-quote-value>—</span>
+                                <span class="hero--ticaret__rate-delta" data-hero-quote-delta>—</span>
+                            </li>
+                            <li class="hero--ticaret__rate" data-hero-quote="gumus">
+                                <span class="hero--ticaret__rate-name">Gümüş</span>
+                                <span class="hero--ticaret__rate-value" data-hero-quote-value>—</span>
+                                <span class="hero--ticaret__rate-delta" data-hero-quote-delta>—</span>
+                            </li>
+                            <li class="hero--ticaret__rate" data-hero-quote="onsAltin" hidden>
+                                <span class="hero--ticaret__rate-name">Ons Altın</span>
+                                <span class="hero--ticaret__rate-value" data-hero-quote-value>—</span>
+                                <span class="hero--ticaret__rate-delta" data-hero-quote-delta>—</span>
+                            </li>
+                        </ul>
+
+                        <footer class="hero--ticaret__today-foot">
+                            <span class="hero--ticaret__today-updated" id="heroTodayUpdated">Son güncelleme: veri bekleniyor</span>
+                            <div class="hero--ticaret__today-actions">
+                                <button type="button" class="hero--ticaret__today-link hero--ticaret__today-link--primary" data-nav="piyasa">
+                                    Piyasayı Aç <span class="hero--ticaret__today-link-arrow" aria-hidden="true">→</span>
+                                </button>
+                            </div>
+                        </footer>
+                    </aside>
                 </div>
-                <div class="hero--ticaret__istatistik" id="heroIstatistikler" role="list" aria-label="Platform istatistikleri"></div>
             </div>
+            <!-- JS uyumluluk: mevcut istatistik renderer boş döner -->
+            <div id="heroIstatistikler" hidden aria-hidden="true"></div>
         </section>
 
         <!-- 2. AÇIK İŞ TALEPLERİ -->
@@ -200,7 +256,7 @@
                 <div class="bolum__ust bolum__ust--fuar">
                     <div>
                         <span class="bolum-fuar-badge">Güvenilir Üreticiler</span>
-                        <h2 class="bolum__baslik">Doğrulanmış Firmalar</h2>
+                        <h2 class="bolum__baslik">Yayındaki Firmalar</h2>
                         <p class="bolum__alt bolum__alt--fuar">Firma başvuruları, paylaşılan bilgiler incelendikten sonra onaylanır.</p>
                     </div>
                     <button type="button" class="btn btn--ghost btn--sm" data-nav="firmalar">Tümünü Gör</button>
@@ -226,7 +282,7 @@
                     <li class="nasil-adim">
                         <span class="nasil-adim__no" aria-hidden="true">2</span>
                         <h3 class="nasil-adim__baslik">Teklifleri Karşılaştır</h3>
-                        <p class="nasil-adim__metin">Doğrulanmış firmalardan gelen teklifleri AURIX üzerinden incele.</p>
+                        <p class="nasil-adim__metin">Yayındaki firmalardan gelen teklifleri AURIX üzerinden incele.</p>
                     </li>
                     <li class="nasil-adim">
                         <span class="nasil-adim__no" aria-hidden="true">3</span>
@@ -271,7 +327,12 @@
                     </div>
                     <div class="piyasa-ticker piyasa-ticker--serit">
                         <div class="piyasa-ticker__track" id="piyasaBandiAna" aria-live="polite" aria-label="Piyasa fiyatları">
-                            <div class="piyasa-yukleniyor">Piyasa verileri yükleniyor…</div>
+                            <div class="liste-skeleton" role="status" aria-busy="true" aria-label="Yükleniyor">
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -356,7 +417,7 @@
                 <div class="vitrin-guven-bar" aria-label="Platform güven göstergeleri">
                     <div class="vitrin-guven-bar__oge">
                         <span class="vitrin-guven-bar__ikon" aria-hidden="true">✓</span>
-                        <span class="vitrin-guven-bar__metin">Doğrulanmış Firmalar</span>
+                        <span class="vitrin-guven-bar__metin">Yayındaki Firmalar</span>
                     </div>
                     <div class="vitrin-guven-bar__oge">
                         <span class="vitrin-guven-bar__ikon" aria-hidden="true">◆</span>
@@ -410,7 +471,12 @@
                     </div>
                     <div class="piyasa-ticker piyasa-ticker--sayfa">
                         <div class="piyasa-ticker__track" id="piyasaBandi" aria-live="polite" aria-label="Piyasa fiyatları">
-                            <div class="piyasa-yukleniyor">Piyasa verileri yükleniyor…</div>
+                            <div class="liste-skeleton" role="status" aria-busy="true" aria-label="Yükleniyor">
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -437,7 +503,11 @@
                             <span>Değişim</span>
                         </div>
                         <div class="hero-terminal__body" id="heroTerminalBody">
-                            <div class="hero-terminal__yukleniyor">Piyasa verileri yükleniyor…</div>
+                            <div class="liste-skeleton" role="status" aria-busy="true" aria-label="Yükleniyor">
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                                <div class="liste-skeleton-kart liste-skeleton-kart--piyasa" aria-hidden="true"><div class="liste-skeleton__govde"><div class="liste-skeleton__cizgi liste-skeleton__cizgi--kisa"></div><div class="liste-skeleton__cizgi"></div></div></div>
+                            </div>
                         </div>
                         <div class="hero-terminal__footer">
                             <span>AURIX Piyasa</span>
@@ -590,15 +660,15 @@
                     </details>
                     <details class="icerik-sss__madde">
                         <summary>Nasıl iş talebi açılır?</summary>
-                        <p>Giriş yaptıktan sonra “İş Talebi Oluştur” adımından işin türünü, detaylarını ve varsa görsellerini paylaşarak talebinizi yayınlayabilirsiniz. Talebiniz yayınlandıktan sonra doğrulanmış firmalar teklif vermeye başlar; gelen teklifleri Panelim / İşlerim bölümünden karşılaştırıp uygun firmayı seçebilirsiniz.</p>
+                        <p>Giriş yaptıktan sonra “İş Talebi Oluştur” adımından işin türünü, detaylarını ve varsa görsellerini paylaşarak talebinizi yayınlayabilirsiniz. Talebiniz yayınlandıktan sonra yayındaki firmalar teklif vermeye başlar; gelen teklifleri Panelim / İşlerim bölümünden karşılaştırıp uygun firmayı seçebilirsiniz.</p>
                     </details>
                     <details class="icerik-sss__madde">
                         <summary>Firmalar nasıl doğrulanır?</summary>
-                        <p>Firma hesabı açmak isteyen kullanıcılar; unvan, vergi / kimlik bilgisi, iletişim ve faaliyet alanı gibi bilgileri içeren bir başvuru formu doldurur. Başvuru, AURIX ekibi tarafından incelenip onaylandıktan sonra firma profili “Doğrulandı” rozetiyle yayına alınır. Doğrulanmamış firmalar iş taleplerine teklif veremez.</p>
+                        <p>Firma hesabı açmak isteyen kullanıcılar; unvan, vergi / kimlik bilgisi, iletişim ve faaliyet alanı gibi bilgileri içeren bir başvuru formu doldurur. Başvuru, AURIX ekibi tarafından incelenip onaylandıktan sonra firma profili “Yayında” rozetiyle yayınlanır. Yayında olmayan firmalar iş taleplerine teklif veremez. “AURIX Doğrulanmış Firma” rozeti belge tabanlı güven doğrulaması sonrası verilir.</p>
                     </details>
                     <details class="icerik-sss__madde">
                         <summary>Teklif süreci nasıl işler?</summary>
-                        <p>Doğrulanmış firmalar, açık iş taleplerine fiyat ve süre içeren bir teklif sunar. İş talebi sahibi gelen teklifleri karşılaştırır, dilediği teklifi kabul eder ve süreç sohbet ekranı üzerinden ilerler. İş tamamlandığında talep “Tamamlandı” durumuna alınır ve değerlendirme yapılabilir hale gelir.</p>
+                        <p>Yayındaki firmalar, açık iş taleplerine fiyat ve süre içeren bir teklif sunar. İş talebi sahibi gelen teklifleri karşılaştırır, dilediği teklifi kabul eder ve süreç sohbet ekranı üzerinden ilerler. İş tamamlandığında talep “Tamamlandı” durumuna alınır ve değerlendirme yapılabilir hale gelir.</p>
                     </details>
                     <details class="icerik-sss__madde">
                         <summary>Firma hesabı nasıl oluşturulur?</summary>
@@ -638,10 +708,15 @@
             <div class="kapsayici icerik-sayfa">
                 <p class="icerik-sayfa__rozet">Yasal</p>
                 <h1 class="icerik-sayfa__baslik">KVKK Aydınlatma Metni</h1>
-                <p class="icerik-sayfa__ozet">6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında hazırlanmış standart bir aydınlatma taslağıdır. Bu metin bilgilendirme amaçlıdır, hukuki danışmanlık yerine geçmez ve gerektiğinde güncellenebilir.</p>
+                <p class="icerik-sayfa__ozet">6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında hazırlanmış aydınlatma metnidir.</p>
                 <div class="icerik-sayfa__govde">
                     <h2>1. Veri Sorumlusu</h2>
                     <p>İşbu aydınlatma metni, 6698 sayılı KVKK’nın 10. maddesi uyarınca, veri sorumlusu sıfatıyla AURIX B2B Kuyumculuk Platformu (“AURIX”, “Platform”) tarafından hazırlanmıştır.</p>
+                    <ul>
+                        <li><strong>Veri sorumlusu unvanı:</strong> [UNVAN]</li>
+                        <li><strong>Adres:</strong> [ADRES]</li>
+                        <li><strong>Başvuru e-postası:</strong> <a href="mailto:[E-POSTA]">[E-POSTA]</a></li>
+                    </ul>
 
                     <h2>2. İşlenen Kişisel Veri Kategorileri</h2>
                     <ul>
@@ -668,7 +743,7 @@
                     <p>KVKK’nın 11. maddesi uyarınca AURIX’e başvurarak; kişisel verinizin işlenip işlenmediğini öğrenme, işlenmişse buna ilişkin bilgi talep etme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini isteme, KVKK’da öngörülen şartlar çerçevesinde silinmesini veya yok edilmesini isteme, düzeltme / silme / yok etme işlemlerinin verinin aktarıldığı üçüncü kişilere bildirilmesini isteme, işlenen verilerin münhasıran otomatik sistemler vasıtasıyla analiz edilmesi suretiyle aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz.</p>
 
                     <h2>8. Başvuru Yöntemi</h2>
-                    <p>Yukarıdaki haklarınıza ilişkin taleplerinizi <a href="#iletisim" data-nav="iletisim">İletişim</a> sayfasındaki formu “KVKK / gizlilik talebi” konusuyla doldurarak veya belirtilen e-posta adresi üzerinden AURIX’e iletebilirsiniz. Başvurularınız, mevzuatta öngörülen süreler içinde değerlendirilerek sonuçlandırılır.</p>
+                    <p>Yukarıdaki haklarınıza ilişkin taleplerinizi <a href="#iletisim" data-nav="iletisim">İletişim</a> sayfasındaki formu “KVKK / gizlilik talebi” konusuyla doldurarak veya <a href="mailto:[E-POSTA]">[E-POSTA]</a> adresine iletebilirsiniz. Başvurularınız, mevzuatta öngörülen süreler içinde değerlendirilerek sonuçlandırılır.</p>
 
                     <p class="icerik-sayfa__notrozet">Detaylı yaklaşım için ayrıca <a href="#gizlilik" data-nav="gizlilik">Gizlilik Politikası</a> sayfasını inceleyebilirsiniz.</p>
                 </div>
@@ -681,7 +756,7 @@
             <div class="kapsayici icerik-sayfa">
                 <p class="icerik-sayfa__rozet">Yasal</p>
                 <h1 class="icerik-sayfa__baslik">Gizlilik Politikası</h1>
-                <p class="icerik-sayfa__ozet">AURIX B2B Kuyumculuk Platformu’nun kişisel verileri ve kullanım bilgilerini nasıl topladığına, kullandığına ve koruduğuna dair standart bir taslak politikadır.</p>
+                <p class="icerik-sayfa__ozet">AURIX B2B Kuyumculuk Platformu’nun kişisel verileri ve kullanım bilgilerini nasıl topladığına, kullandığına ve koruduğuna dair politikadır.</p>
                 <div class="icerik-sayfa__govde">
                     <h2>1. Kapsam</h2>
                     <p>Bu politika, AURIX web platformunu (“Platform”) kullanan üyeler, firma yetkilileri ve ziyaretçiler için geçerlidir. Kişisel verilerin işlenmesine ilişkin ayrıntılı bilgi için <a href="#kvkk" data-nav="kvkk">KVKK Aydınlatma Metni</a>’ni de inceleyebilirsiniz.</p>
@@ -699,7 +774,7 @@
                     <p>Toplanan bilgiler; platformu işletmek, firma başvurularını değerlendirip doğrulamak, iş talebi–teklif eşleşmelerini kolaylaştırmak, sohbet ve bildirim altyapısını çalıştırmak, güvenliği artırmak, kötüye kullanımı önlemek, destek taleplerine yanıt vermek ve yasal yükümlülükleri yerine getirmek amacıyla kullanılır.</p>
 
                     <h2>4. Veri Güvenliği</h2>
-                    <p>Kişisel verileriniz, yetkisiz erişime, kayba veya kötüye kullanıma karşı makul teknik ve idari tedbirlerle korunur. Hesabınıza erişim, kimlik doğrulama sistemleri üzerinden sağlanır ve hassas veriler yetkilendirme kuralları (RLS / erişim politikaları) ile sınırlandırılır.</p>
+                    <p>Kişisel verileriniz, yetkisiz erişime, kayba veya kötüye kullanıma karşı makul teknik ve idari tedbirlerle korunur. Hesabınıza erişim kimlik doğrulama ile sağlanır; hassas verilere yalnızca yetkili kullanıcılar, tanımlı erişim kuralları çerçevesinde ulaşabilir.</p>
 
                     <h2>5. Paylaşım</h2>
                     <p>Verileriniz; platformun barındırma, veritabanı ve dosya depolama altyapısını sağlayan hizmet sağlayıcıları, yasal zorunluluk hâlinde yetkili kamu kurumları dışında üçüncü taraflarla ticari amaçla paylaşılmaz, satılmaz veya kiralanmaz.</p>
@@ -722,7 +797,7 @@
             <div class="kapsayici icerik-sayfa">
                 <p class="icerik-sayfa__rozet">Yasal</p>
                 <h1 class="icerik-sayfa__baslik">Kullanım Koşulları</h1>
-                <p class="icerik-sayfa__ozet">AURIX B2B Kuyumculuk Platformu’nu kullanarak aşağıdaki koşulları kabul etmiş sayılırsınız. Bu metin bilgilendirme amaçlı standart bir taslaktır; hukuki danışmanlık yerine geçmez.</p>
+                <p class="icerik-sayfa__ozet">AURIX B2B Kuyumculuk Platformu’nu kullanarak aşağıdaki koşulları kabul etmiş sayılırsınız.</p>
                 <div class="icerik-sayfa__govde">
                     <h2>1. Taraflar ve Kapsam</h2>
                     <p>Bu koşullar, AURIX B2B web platformunu (“Platform”) kullanan üyeler, firma yetkilileri ve ziyaretçiler ile Platform’u işleten AURIX arasında geçerlidir. Platform; kuyumculuk sektöründe iş talebi, teklif, mesajlaşma, değerlendirme ve malzeme fırsatlarını kolaylaştırmayı amaçlar.</p>
@@ -730,7 +805,7 @@
                     <h2>2. Hesap ve Firma Doğrulama</h2>
                     <ul>
                         <li>Hesap bilgilerinizin doğru ve güncel tutulması sizin sorumluluğunuzdadır.</li>
-                        <li>Firma hesabı başvuruları AURIX tarafından incelenir; onay sonrası “Doğrulandı” rozetiyle yayına alınabilir.</li>
+                        <li>Firma hesabı başvuruları AURIX tarafından incelenir; onay sonrası “Yayında” rozetiyle yayınlanabilir. “AURIX Doğrulanmış Firma” rozeti belge doğrulaması sonrası verilir.</li>
                         <li>Hesap güvenliği (şifre, oturum) kullanıcıya aittir; yetkisiz kullanımı derhal bildirmelisiniz.</li>
                     </ul>
 
@@ -745,7 +820,7 @@
                     </ul>
 
                     <h2>5. Ücretler ve Komisyon</h2>
-                    <p>Platform ücretleri, komisyon oranları ve istisnalar <a href="#komisyon" data-nav="komisyon">Komisyon Politikası</a> sayfasında duyurulur. Güncel ücret modeli netleştikçe bu sayfa güncellenir.</p>
+                    <p>Platform ücretleri, komisyon oranları ve istisnalar <a href="#komisyon" data-nav="komisyon">Komisyon Politikası</a> sayfasında duyurulur.</p>
 
                     <h2>6. Sorumluluk Sınırı</h2>
                     <p>AURIX, kullanıcılar arasındaki anlaşmazlıklardan, ürün / hizmet kalitesinden veya üçüncü taraf altyapı kesintilerinden doğan dolaylı zararlardan, yürürlükteki mevzuatın izin verdiği ölçüde sorumlu tutulamaz. Platform “olduğu gibi” sunulur; kesintisiz veya hatasız hizmet garantisi verilmez.</p>
@@ -802,9 +877,9 @@
             <div class="kapsayici icerik-sayfa">
                 <p class="icerik-sayfa__rozet">Politika</p>
                 <h1 class="icerik-sayfa__baslik">Komisyon Politikası</h1>
-                <p class="icerik-sayfa__ozet">Ücretlendirme modeli netleştikçe bu sayfa güncellenir.</p>
+                <p class="icerik-sayfa__ozet">Platform ücret ve komisyon bilgileri.</p>
                 <div class="icerik-sayfa__govde">
-                    <p>Komisyon oranı, tahsilat zamanı ve istisnalar belirlendiğinde burada duyurulur.</p>
+                    <p>[ÜCRET METNİ]</p>
                     <p>AURIX, alıcı ve satıcı arasındaki B2B eşleşmeleri kolaylaştıran doğrulama tabanlı bir platformdur.</p>
                     <p>Sorularınız için <a href="#iletisim" data-nav="iletisim">İletişim</a> formunu kullanabilirsiniz.</p>
                 </div>
@@ -821,17 +896,31 @@
                 <div class="icerik-sayfa__govde">
                     <div class="iletisim-kurumsal" role="note" aria-label="Kurumsal iletişim bilgileri">
                         <div class="iletisim-kurumsal__oge">
-                            <span class="iletisim-kurumsal__ikon" aria-hidden="true">📧</span>
+                            <span class="iletisim-kurumsal__ikon" aria-hidden="true">☎</span>
                             <div class="iletisim-kurumsal__metin">
-                                <span class="iletisim-kurumsal__etiket">E-posta</span>
-                                <a class="iletisim-kurumsal__deger" href="mailto:info@aurixb2b.com">info@aurixb2b.com</a>
+                                <span class="iletisim-kurumsal__etiket">Telefon</span>
+                                <a class="iletisim-kurumsal__deger" href="tel:[TELEFON]">[TELEFON]</a>
                             </div>
                         </div>
                         <div class="iletisim-kurumsal__oge">
-                            <span class="iletisim-kurumsal__ikon" aria-hidden="true">🕒</span>
+                            <span class="iletisim-kurumsal__ikon" aria-hidden="true">💬</span>
                             <div class="iletisim-kurumsal__metin">
-                                <span class="iletisim-kurumsal__etiket">Çalışma Saatleri</span>
-                                <span class="iletisim-kurumsal__deger">Hafta içi 09:00 - 18:00</span>
+                                <span class="iletisim-kurumsal__etiket">WhatsApp</span>
+                                <a class="iletisim-kurumsal__deger" href="https://wa.me/">[TELEFON]</a>
+                            </div>
+                        </div>
+                        <div class="iletisim-kurumsal__oge">
+                            <span class="iletisim-kurumsal__ikon" aria-hidden="true">📧</span>
+                            <div class="iletisim-kurumsal__metin">
+                                <span class="iletisim-kurumsal__etiket">E-posta</span>
+                                <a class="iletisim-kurumsal__deger" href="mailto:[E-POSTA]">[E-POSTA]</a>
+                            </div>
+                        </div>
+                        <div class="iletisim-kurumsal__oge">
+                            <span class="iletisim-kurumsal__ikon" aria-hidden="true">📍</span>
+                            <div class="iletisim-kurumsal__metin">
+                                <span class="iletisim-kurumsal__etiket">Adres</span>
+                                <span class="iletisim-kurumsal__deger">[ADRES]</span>
                             </div>
                         </div>
                     </div>
@@ -912,8 +1001,10 @@
             </div>
             <div class="footer__kolon">
                 <h4 class="footer__baslik">İletişim</h4>
-                <p class="footer__metin">Destek taleplerinizi iletişim formu üzerinden iletebilirsiniz.</p>
-                <p class="footer__metin"><a href="#iletisim" data-nav="iletisim">İletişim</a></p>
+                <p class="footer__metin">Telefon: <a href="tel:[TELEFON]">[TELEFON]</a></p>
+                <p class="footer__metin">WhatsApp: <a href="https://wa.me/">[TELEFON]</a></p>
+                <p class="footer__metin">E-posta: <a href="mailto:[E-POSTA]">[E-POSTA]</a></p>
+                <p class="footer__metin">Adres: [ADRES]</p>
             </div>
         </div>
         <div class="footer__sorumluluk">
@@ -1059,7 +1150,7 @@
                         <label class="form-label" for="girisSifre">Şifre</label>
                         <input class="form-input" type="password" id="girisSifre" placeholder="••••••••" autocomplete="current-password" required minlength="8">
                     </div>
-                    <button type="submit" class="btn btn--primary" id="girisBtn" style="width:100%" data-auth-loading="Giriş Yapılıyor...">Giriş Yap</button>
+                    <button type="submit" class="btn btn--primary" id="girisBtn" style="width:100%" data-auth-loading="Giriş yapılıyor...">Giriş Yap</button>
                     <p class="uyelik-ssl-rozet" role="note">
                         <span class="uyelik-ssl-rozet__ikon" aria-hidden="true">🔒</span>
                         <span>256-Bit SSL Şifreli Güvenli B2B Oturumu</span>
@@ -1081,11 +1172,17 @@
                         <label class="form-label" for="sifreSifirlaEmail">E-posta</label>
                         <input class="form-input" type="email" id="sifreSifirlaEmail" placeholder="ornek@gmail.com veya şirket e-postanız" autocomplete="email" required>
                     </div>
-                    <button type="submit" class="btn btn--primary" id="sifreSifirlaBtn" style="width:100%" data-auth-loading="Bağlantı Gönderiliyor...">Bağlantı Gönder</button>
+                    <button type="submit" class="btn btn--primary" id="sifreSifirlaBtn" style="width:100%" data-auth-loading="Bağlantı gönderiliyor...">Bağlantı Gönder</button>
                     <p class="form-yardim uyelik-alt-link">
                         <button type="button" class="link-btn" id="sifreSifirlaGeriBtn">Girişe dön</button>
                     </p>
                 </form>
+                <div id="sifreSifirlaBasari" class="auth-basari" hidden>
+                    <div class="auth-basari__ikon" aria-hidden="true">✓</div>
+                    <p class="auth-basari__baslik">Bağlantı gönderildi</p>
+                    <p class="auth-basari__metin">Şifre sıfırlama bağlantısını e-posta kutunuzda kontrol edin.</p>
+                    <button type="button" class="btn btn--primary" id="sifreSifirlaBasariGirisBtn" style="width:100%">Girişe dön</button>
+                </div>
                 <form id="sifreYenileForm" hidden novalidate>
                     <p class="giris-modal__metin">Yeni şifrenizi belirleyin.</p>
                     <div class="form-grup">
@@ -1102,7 +1199,7 @@
                         <label class="form-label" for="sifreYenileTekrar">Yeni şifre tekrar</label>
                         <input class="form-input" type="password" id="sifreYenileTekrar" required minlength="8" maxlength="72" placeholder="Şifrenizi tekrar girin" autocomplete="new-password">
                     </div>
-                    <button type="submit" class="btn btn--primary" id="sifreYenileBtn" style="width:100%" data-auth-loading="Şifre Güncelleniyor...">Şifreyi Güncelle</button>
+                    <button type="submit" class="btn btn--primary" id="sifreYenileBtn" style="width:100%" data-auth-loading="Şifre güncelleniyor...">Şifreyi Güncelle</button>
                 </form>
                 <div id="sifreYenileBasari" class="auth-basari" hidden>
                     <div class="auth-basari__ikon" aria-hidden="true">✓</div>
@@ -1156,7 +1253,7 @@
                         <label class="form-label" for="kayitSifreTekrar">Şifre Tekrar</label>
                         <input class="form-input" type="password" id="kayitSifreTekrar" required minlength="8" maxlength="72" placeholder="Şifrenizi tekrar girin" autocomplete="new-password">
                     </div>
-                    <button type="submit" class="btn btn--primary" id="kayitBtn" style="width:100%" data-auth-loading="Kayıt Oluşturuluyor...">Hesap Oluştur</button>
+                    <button type="submit" class="btn btn--primary" id="kayitBtn" style="width:100%" data-auth-loading="Hesap oluşturuluyor...">Hesap Oluştur</button>
                     <p class="form-yardim">Hesap oluşturduktan sonra firma başvurusu yapabilirsiniz.</p>
                     <div class="uyelik-yonlendirme">
                         <span class="uyelik-yonlendirme__ayrac" aria-hidden="true"></span>
@@ -1397,17 +1494,19 @@
 
     <div id="toastWrap"></div>
 
+    <button type="button" class="btn btn--primary mobil-is-talep-cta" id="mobilIsTalepCta">İş Talebi Oluştur</button>
+
     <!-- UMD build: GitHub Pages’te window.supabase global’i için zorunlu -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.2/dist/umd/supabase.js" defer></script>
+    <script src="js/vendor/supabase.js" defer></script>
     <script src="js/utils.js?v=21" defer></script>
-    <script src="js/data.js?v=32" defer></script>
+    <script src="js/data.js?v=33" defer></script>
     <script src="js/tr-ilceler.js?v=27" defer></script>
     <script src="js/firma-profil.js?v=29" defer></script>
     <script src="js/firma-dogrulama.js?v=32" defer></script>
     <script src="js/firma-degerlendirme.js?v=35" defer></script>
-    <script src="js/supabase.js?v=40" defer></script>
+    <script src="js/supabase.js?v=43" defer></script>
     <script src="js/is-talebi-service.js?v=40" defer></script>
-    <script src="js/is-talebi.js?v=41" defer></script>
+    <script src="js/is-talebi.js?v=43" defer></script>
     <script src="js/mesajlasma.js?v=3" defer></script>
     <script src="js/degerlendirme-sikayet.js?v=1" defer></script>
     <script src="js/authService.js?v=22" defer></script>
@@ -1415,6 +1514,7 @@
     <script src="js/market-service.js?v=21" defer></script>
     <script src="js/admin-service.js?v=42" defer></script>
     <script src="js/admin.js?v=42" defer></script>
-    <script src="js/app.js?v=45" defer></script>
+    <script src="js/app.js?v=53" defer></script>
+    <script src="js/hero-piyasa.js?v=1" defer></script>
 </body>
 </html>

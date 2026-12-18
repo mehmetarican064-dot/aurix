@@ -1,54 +1,21 @@
-# AURIX — Beta v0.1 Demo
+# AURIX
 
-Türkiye kuyumculuk sektörü için B2B platform demosu. Frontend ağırlıklı, tarayıcıda çalışır; ileride Supabase bağlanacak şekilde yapılandırılmıştır.
+Türkiye kuyumculuk sektörüne yönelik B2B iş ağı. Firmalar, açık iş talepleri, teklif ve malzeme süreçleri tek platformda.
 
-## Hızlı Başlangıç
+## Yayınlama
 
-1. `index.html` dosyasını tarayıcıda açın (veya Live Server kullanın)
-2. Ek kurulum gerekmez — npm, Supabase, API yok
+Site **Cloudflare Pages** ile yayınlanır (GitHub deposuna bağlı, `index.html` kökte). Veri, kimlik doğrulama ve dosya depolama **Supabase** üzerindedir.
 
-## Dosya Yapısı
+Yerelde çalıştırmak için `index.html` dosyasını bir HTTP sunucusu ile açın (ör. Live Server).
 
-```
-├── index.html          # Ana uygulama (SPA)
-├── css/styles.css      # Aurix lüks teknoloji teması (mat siyah / gümüş)
-├── js/
-│   ├── utils.js        # escapeHtml, safeUrl, güvenlik yardımcıları
-│   ├── data.js         # Kategoriler + örnek firmalar (→ Supabase ile değişecek)
-│   └── app.js          # Uygulama mantığı + StorageAdapter
-├── assets/             # Logo, görseller (ileride)
-└── README.md
-```
+## Gizli dosyalar
 
-## Demo Özellikleri
+`js/config.local.js` ve `.env` git’e girmez.
 
-- ✅ Aurix marka kimliği
-- ✅ 20 kategori
-- ✅ Sponsor & Premium firma alanları
-- ✅ Firma vitrini (arama + filtre)
-- ✅ Firma detay modalı
-- ✅ Firma kayıt formu
-- ✅ Demo canlı piyasa bandı
-- ⏸ Admin paneli (v1.0'da Supabase Auth ile — şu an devre dışı)
-- ✅ Mobil uyumlu responsive tasarım
+## Veritabanı
 
-## Admin Paneli
-
-Beta v0.1'de yönetim paneli **devre dışıdır**. v1.0'da Supabase Auth ve `profiles.role = 'admin'` ile etkinleştirilecektir.
-
-## Veri Saklama
-
-Beta v0.1'de tüm veriler **localStorage** (`aurix_beta_v01_firms`) içinde tutulur. Admin panelindeki **Verileri Sıfırla** butonu örnek verilere döner.
-
-## v1.0'a Geçiş Planı
-
-| Katman | Beta v0.1 | v1.0 |
-|--------|-----------|------|
-| Veri | `js/data.js` + localStorage | Supabase PostgreSQL |
-| Auth | Devre dışı (public) | Supabase Auth + MFA |
-| Storage | Harici görseller | Supabase Storage |
-| Adapter | `StorageAdapter` in app.js | `SupabaseAdapter` |
+SQL migration’lar `supabase/migrations` klasöründedir.
 
 ## Lisans
 
-© 2026 Aurix — Demo sürüm
+© 2026 AURIX
