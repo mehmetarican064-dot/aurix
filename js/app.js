@@ -1316,9 +1316,8 @@
         return v == null || String(v).trim() === '' || v === '—';
     }
 
-    /* Alış ve Satış ayrı gösterilir (ortalama yok). Tek değerli satırlarda etiket zaten Alış/Satış. */
+    /* Alış ve Satış ayrı gösterilir (ortalama yok). */
     function piyasaDegerler(k) {
-        if (k.tek) return [{ ad: '', v: k.deger }];
         var out = [];
         if (!piyasaDegerBos(k.alis)) out.push({ ad: 'Alış', v: k.alis });
         if (!piyasaDegerBos(k.satis)) out.push({ ad: 'Satış', v: k.satis });
@@ -1441,8 +1440,8 @@
         });
     }
 
-    /* CANLI etiketi ve saat: tarayıcı saati değil, kaynağın verdiği güncelleme zamanı.
-       Veri 15 dakikadan eskiyse "CANLI" yerine "Son güncelleme: SS:DD" yazılır. */
+    /* Piyasa durumu takvimden gelir (açık / kapali). Kaynağın Update_Date alanı tazelik kanıtı değildir.
+       Saat: bizim son başarılı çekimimiz. */
     function heroTerminalDurumGuncelle() {
         var saatEl = $('heroTerminalSaat');
         var canliEl = $('heroTerminalCanli');
@@ -1452,23 +1451,20 @@
             ? marketService.getFreshness()
             : null;
         var durum = fr ? fr.durum : 'hata';
-        var canli = durum === 'canli';
-        if (canliEl) canliEl.classList.toggle('hero-terminal__canli--eski', !canli);
+        var acik = durum === 'acik';
+        if (canliEl) canliEl.classList.toggle('hero-terminal__canli--eski', !acik);
         if (canliMetin) {
-            canliMetin.textContent = canli ? 'CANLI'
-                : (durum === 'eski' ? ('Son güncelleme: ' + fr.saat)
-                    : (durum === 'bilinmiyor' ? 'Saat bilgisi yok' : 'Veri yok'));
+            canliMetin.textContent = acik ? 'Piyasa açık'
+                : (durum === 'kapali' ? 'Piyasa kapalı · Son bilinen fiyatlar' : 'Veri yok');
         }
-        if (saatEl) saatEl.textContent = fr && fr.kaynakSaati ? fr.saat : '--:--';
+        if (saatEl) saatEl.textContent = fr && fr.saat ? fr.saat : '--:--';
         if (guncellemeEl) {
-            guncellemeEl.textContent = (durum === 'canli' || durum === 'eski')
-                ? 'Kaynak güncellemesi: ' + fr.saat
-                : (durum === 'bilinmiyor' ? 'Kaynak saat bilgisi vermiyor' : 'Güncelleme: —');
+            guncellemeEl.textContent = fr && fr.saat ? 'Son çekim: ' + fr.saat : 'Güncelleme: —';
         }
     }
 
-    function terminalHucre(deger, sinif, goster, birim) {
-        var bos = !goster || piyasaDegerBos(deger);
+    function terminalHucre(deger, sinif, birim) {
+        var bos = piyasaDegerBos(deger);
         return '<span class="terminal-row__fiyat ' + sinif + (bos ? ' terminal-row__fiyat--bos' : '') + '">' +
             (bos ? '—' : esc(deger) + birim) + '</span>';
     }
@@ -1496,12 +1492,10 @@
             var grupCls = q.grup ? ' terminal-row--' + esc(q.grup) : '';
             var premiumCls = q.premium ? ' terminal-row--premium-esnaf' : '';
             var birim = q.birim ? '<small>' + esc(q.birim) + '</small>' : '';
-            var alisGoster = !q.tek || q.tek === 'alis';
-            var satisGoster = !q.tek || q.tek === 'satis';
             return '<div class="terminal-row' + grupCls + premiumCls + ' ' + cls + '" data-quote="' + esc(q.id) + '">' +
                 '<span class="terminal-row__sembol">' + esc(q.etiket || q.ad || '') + '</span>' +
-                terminalHucre(q.alis, 'terminal-row__alis', alisGoster, birim) +
-                terminalHucre(q.satis, 'terminal-row__satis', satisGoster, birim) +
+                terminalHucre(q.alis, 'terminal-row__alis', birim) +
+                terminalHucre(q.satis, 'terminal-row__satis', birim) +
                 '<span class="terminal-row__degisim">' + ok + esc(q.degisim || '—') + '</span>' +
                 '</div>';
         }).join('');

@@ -66,12 +66,8 @@
     function fillValue(valueEl, q) {
         var parts = [];
         var birim = q.birim ? ' ' + q.birim : '';
-        if (q.tek) {
-            if (hasText(q.deger)) parts.push({ ad: '', v: q.deger });
-        } else {
-            if (hasText(q.alis)) parts.push({ ad: 'Alış', v: q.alis });
-            if (hasText(q.satis)) parts.push({ ad: 'Satış', v: q.satis });
-        }
+        if (hasText(q.alis)) parts.push({ ad: 'Alış', v: q.alis });
+        if (hasText(q.satis)) parts.push({ ad: 'Satış', v: q.satis });
         var sig = parts.map(function (p) { return p.ad + ':' + p.v; }).join('|') + birim;
         var prev = valueEl.getAttribute('data-sig');
         if (prev === sig) return { cift: parts.length > 1, degisti: false };
@@ -86,33 +82,31 @@
         return { cift: parts.length > 1, degisti: prev !== null };
     }
 
-    /* "Canlı" etiketi ve saat: tarayıcı saati değil, kaynağın verdiği güncelleme zamanı */
+    /* Piyasa durumu takvimden gelir (açık / kapalı). Kaynağın Update_Date alanı tazelik kanıtı değildir.
+       Saat: bizim son başarılı çekimimiz. */
     function updateFreshness() {
         var stamp = document.getElementById('heroTodayStamp');
         var updated = document.getElementById('heroTodayUpdated');
         var live = document.getElementById('heroTodayCanli');
         var liveText = document.getElementById('heroTodayCanliMetin');
         var fr = heroMarket && typeof heroMarket.getFreshness === 'function' ? heroMarket.getFreshness() : null;
-        var st = heroMarket && typeof heroMarket.getStatus === 'function' ? heroMarket.getStatus() : null;
         var durum = fr ? fr.durum : 'hata';
-        var canli = durum === 'canli';
+        var acik = durum === 'acik';
 
-        if (live) live.classList.toggle('hero--ticaret__live--eski', !canli);
+        if (live) live.classList.toggle('hero--ticaret__live--eski', !acik);
         if (liveText) {
-            liveText.textContent = canli ? 'Canlı'
-                : (durum === 'eski' ? ('Son güncelleme: ' + fr.saat)
-                    : (durum === 'bilinmiyor' ? 'Saat bilgisi yok' : 'Veri yok'));
+            liveText.textContent = acik ? 'Piyasa açık'
+                : (durum === 'kapali' ? 'Piyasa kapalı' : 'Veri yok');
         }
         if (stamp) {
-            var kaynakSaat = fr && fr.kaynakSaati ? fr.saat : null;
-            stamp.textContent = kaynakSaat || '--:--';
-            stamp.dateTime = kaynakSaat && st && st.dataTime ? st.dataTime : '';
+            stamp.textContent = fr && fr.saat ? fr.saat : '--:--';
+            stamp.dateTime = '';
         }
         if (updated) {
-            if (durum === 'canli' || durum === 'eski') {
-                updated.textContent = 'Kaynak güncellemesi: ' + fr.saat;
-            } else if (durum === 'bilinmiyor') {
-                updated.textContent = 'Kaynak saat bilgisi vermiyor (son çekim: ' + fr.saat + ')';
+            if (durum === 'acik') {
+                updated.textContent = 'Son çekim: ' + fr.saat;
+            } else if (durum === 'kapali') {
+                updated.textContent = 'Son bilinen fiyatlar · son çekim ' + fr.saat;
             } else {
                 updated.textContent = 'Son güncelleme: —';
             }

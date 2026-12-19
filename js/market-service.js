@@ -1,20 +1,24 @@
 /**
- * AURIX — Kuyumcu piyasa veri katmanı (canlı kaynak: finans.truncgil.com)
+ * AURIX — Kuyumcu piyasa veri katmanı (referans kaynak: finans.truncgil.com)
  */
 (function (window) {
     'use strict';
 
     var API_URL = 'https://finans.truncgil.com/v4/today.json';
     var FETCH_TIMEOUT_MS = 12000;
-    /* Kaynak saati bu süreden eskiyse "CANLI" yerine son güncelleme saati yazılır */
-    var STALE_MS = 15 * 60 * 1000;
+    /* ---- Piyasa takvimi (açık / kapalı) — değiştirmek için yalnızca bu sabitler ----
+       Kaynağın Update_Date alanı her istekte o anki saati verdiği için tazelik kanıtı
+       sayılmaz; açık/kapalı durumu yalnızca bu takvimden belirlenir. */
+    var PIYASA_SAAT_DILIMI = 'Europe/Istanbul';
+    var PIYASA_ACIK_GUNLER = [1, 2, 3, 4, 5];   /* 0 = Pazar, 1 = Pazartesi ... 6 = Cumartesi */
+    var PIYASA_ACILIS_SAAT = 0;                 /* açık günlerde bu saatten itibaren (dahil) */
+    var PIYASA_KAPANIS_SAAT = 24;               /* bu saate kadar (hariç); 24 = gün sonuna kadar */
 
     var TAB_INSTRUMENTS = {
         kuyumcu: [
-            'aurixEsnafAlis', 'aurixEsnafSatis',
-            'kapalicarsiAlis', 'kapalicarsiSatis',
-            'hasAltin', 'ayar24', 'ayar22', 'ayar18', 'ayar14', 'ayar8',
+            'aurixEsnaf',
             'gramAltin',
+            'hasAltin', 'ayar24', 'ayar22', 'ayar18', 'ayar14', 'ayar8',
             'ceyrekAltin', 'yarimAltin', 'tamAltin', 'cumhuriyetAltini',
             'ataAltin', 'resatAltini', 'hediyelikAltin',
             'gumus'
@@ -30,9 +34,9 @@
     };
 
     var QUOTE_ORDER = [
-        'aurixEsnafAlis', 'aurixEsnafSatis',
-        'kapalicarsiAlis', 'kapalicarsiSatis',
-        'hasAltin', 'ayar24', 'ayar22', 'ayar18', 'ayar14', 'ayar8', 'gramAltin',
+        'aurixEsnaf',
+        'gramAltin',
+        'hasAltin', 'ayar24', 'ayar22', 'ayar18', 'ayar14', 'ayar8',
         'ceyrekAltin', 'yarimAltin', 'tamAltin', 'cumhuriyetAltini',
         'ataAltin', 'resatAltini', 'hediyelikAltin',
         'gumus', 'dolar', 'euro', 'sterlin', 'frank', 'yen', 'riyal', 'dirhem',
@@ -41,29 +45,9 @@
 
     var ESNAF_MARJ = { alis: 4, satis: 6 };
 
-    /* Tek değerli (yalnızca alış ya da yalnızca satış) satırlar */
-    var TEK_YON = {
-        kapalicarsiAlis: 'alis',
-        kapalicarsiSatis: 'satis',
-        aurixEsnafAlis: 'alis',
-        aurixEsnafSatis: 'satis'
-    };
-
     var INSTRUMENT_META = {
-        kapalicarsiAlis: {
-            etiket: 'Kapalıçarşı Alış', birim: 'TL', decimals: 0, degisimDecimals: 0,
-            thousands: true, grup: 'kapali'
-        },
-        kapalicarsiSatis: {
-            etiket: 'Kapalıçarşı Satış', birim: 'TL', decimals: 0, degisimDecimals: 0,
-            thousands: true, grup: 'kapali'
-        },
-        aurixEsnafAlis: {
-            etiket: 'Aurix Esnaf Alış', birim: 'TL', decimals: 0, degisimDecimals: 0,
-            thousands: true, grup: 'aurix', derived: true, premium: true
-        },
-        aurixEsnafSatis: {
-            etiket: 'Aurix Esnaf Satış', birim: 'TL', decimals: 0, degisimDecimals: 0,
+        aurixEsnaf: {
+            etiket: 'Aurix Esnaf', birim: 'TL', decimals: 0, degisimDecimals: 0,
             thousands: true, grup: 'aurix', derived: true, premium: true
         },
         hasAltin: {
@@ -218,6 +202,9 @@
         if (!row || typeof row !== 'object') return null;
         var b = num(row.Buying);
         var s = num(row.Selling);
+        /* Fiyat 0 ya da negatif olamaz: kaynak boş değer gönderiyor (ör. ONS) */
+        if (b != null && b <= 0) b = null;
+        if (s != null && s <= 0) s = null;
         if (b == null && s == null) return null;
         return {
             alis: b != null ? b : s,
@@ -240,8 +227,9 @@
     }
 
     function buildStateFromApi(data) {
-        var gra = pair(data.GRA);
-        var has = pair(data.HAS);
+        /* Kaynak: GRAMALTIN (gram altın) ve GRAMHASALTIN (has altın); eski kısa adlar yedek */
+        var gra = pair(data.GRAMALTIN || data.GRA);
+        var has = pair(data.GRAMHASALTIN || data.HAS);
         var yia = pair(data.YIA);
         var a18 = pair(data['18AYARALTIN']);
         var a14 = pair(data['14AYARALTIN']);
@@ -274,8 +262,6 @@
         var kap = gra || has;
 
         var state = {
-            kapalicarsiAlis: makeRaw('kapalicarsiAlis', kap.alis, null, kap.change),
-            kapalicarsiSatis: makeRaw('kapalicarsiSatis', null, kap.satis, kap.change),
             gumus: fromPair('gumus', gumus),
             dolar: fromPair('dolar', usd),
             euro: fromPair('euro', eur),
@@ -292,8 +278,8 @@
             onsAltin: fromPair('onsAltin', ons)
         };
 
-        state.aurixEsnafAlis = makeRaw('aurixEsnafAlis', kap.alis + ESNAF_MARJ.alis, null, kap.change);
-        state.aurixEsnafSatis = makeRaw('aurixEsnafSatis', null, kap.satis + ESNAF_MARJ.satis, kap.change);
+        /* Aurix Esnaf: gram altın alış/satışına kodda sabit marj eklenir (ESNAF_MARJ) */
+        state.aurixEsnaf = makeRaw('aurixEsnaf', kap.alis + ESNAF_MARJ.alis, kap.satis + ESNAF_MARJ.satis, kap.change);
 
         state.hasAltin = fromPair('hasAltin', base);
         state.ayar24 = fromPair('ayar24', base);
@@ -363,7 +349,6 @@
             satis: satis,
             /* eski alan: tek değer gereken yerler için (satış, yoksa alış) */
             deger: satis !== '—' ? satis : alis,
-            tek: TEK_YON[raw.id] || null,
             birim: raw.birim,
             degisim: deg.text,
             yon: deg.yon,
@@ -382,79 +367,45 @@
     function getQuotesArray(state) {
         return QUOTE_ORDER.map(function (id) {
             return toDisplayQuote(state[id]);
+        }).filter(function (q) {
+            /* Kaynakta değeri olmayan kalem (ör. Ons 0 geliyor) hiç gösterilmez */
+            return q.alis !== '—' || q.satis !== '—';
         });
     }
 
-    /* ---- API güncelleme zamanı ---- */
+    /* ---- Zaman / takvim ---- */
 
-    var ZAMAN_ANAHTARLARI = [
-        'Update_Date', 'update_date', 'UpdateDate', 'updateDate', 'Updated', 'updated',
-        'Last_Update', 'lastUpdate', 'Date', 'date', 'Timestamp', 'timestamp'
-    ];
+    var GUN_INDEKS = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
 
-    function parseApiTime(v) {
-        if (v == null || v === '') return null;
-        var d = null;
-        if (typeof v === 'number') {
-            d = new Date(v < 1e12 ? v * 1000 : v);
-            return isNaN(d.getTime()) ? null : d;
-        }
-        var s = String(v).trim();
-        var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/);
-        var iso = null;
-        if (m) {
-            var tz = m[7];
-            if (!tz) tz = '+03:00';
-            else if (tz !== 'Z' && tz.length === 5) tz = tz.slice(0, 3) + ':' + tz.slice(3);
-            iso = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + (m[6] || '00') + tz;
-        } else {
-            m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
-            if (m) {
-                iso = m[3] + '-' + m[2] + '-' + m[1] + 'T' + m[4] + ':' + m[5] + ':' + (m[6] || '00') + '+03:00';
-            }
-        }
-        if (!iso) return null;
-        d = new Date(iso);
-        return isNaN(d.getTime()) ? null : d;
-    }
-
-    function zamanBul(obj) {
-        if (!obj || typeof obj !== 'object') return null;
-        for (var i = 0; i < ZAMAN_ANAHTARLARI.length; i++) {
-            var d = parseApiTime(obj[ZAMAN_ANAHTARLARI[i]]);
-            if (d) return d;
-        }
-        return null;
-    }
-
-    /* Önce JSON'un kendi güncelleme zamanı; yoksa HAS / GRA / USD satırlarındaki en yeni zaman */
-    function findApiTime(data) {
-        var top = zamanBul(data);
-        if (top) return top;
-        var best = null;
-        ['HAS', 'GRA', 'USD'].forEach(function (k) {
-            var d = zamanBul(data && data[k]);
-            if (d && (!best || d.getTime() > best.getTime())) best = d;
+    /* Europe/Istanbul saatine göre piyasa açık mı? (yalnızca takvim; veri tazeliği değildir) */
+    function piyasaAcikMi(date) {
+        var d = date || new Date();
+        var gun = null;
+        var saat = 0;
+        new Intl.DateTimeFormat('en-US', {
+            timeZone: PIYASA_SAAT_DILIMI, weekday: 'short', hour: '2-digit', hourCycle: 'h23'
+        }).formatToParts(d).forEach(function (p) {
+            if (p.type === 'weekday') gun = GUN_INDEKS[p.value];
+            if (p.type === 'hour') saat = parseInt(p.value, 10) % 24;
         });
-        return best;
+        if (gun == null || PIYASA_ACIK_GUNLER.indexOf(gun) < 0) return false;
+        return saat >= PIYASA_ACILIS_SAAT && saat < PIYASA_KAPANIS_SAAT;
     }
-
-    var TR_ZONE = 'Europe/Istanbul';
 
     function trGunAnahtari(d) {
         return new Intl.DateTimeFormat('tr-TR', {
-            timeZone: TR_ZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+            timeZone: PIYASA_SAAT_DILIMI, year: 'numeric', month: '2-digit', day: '2-digit'
         }).format(d);
     }
 
     /* Bugünse "SS:DD", başka bir günse "GG.AA SS:DD" (hafta sonu piyasa kapalı) */
     function formatClock(d, withSeconds) {
         if (!d) return null;
-        var opts = { timeZone: TR_ZONE, hour: '2-digit', minute: '2-digit', hour12: false };
+        var opts = { timeZone: PIYASA_SAAT_DILIMI, hour: '2-digit', minute: '2-digit', hour12: false };
         if (withSeconds) opts.second = '2-digit';
         var saat = new Intl.DateTimeFormat('tr-TR', opts).format(d);
         if (trGunAnahtari(d) === trGunAnahtari(new Date())) return saat;
-        var gun = new Intl.DateTimeFormat('tr-TR', { timeZone: TR_ZONE, day: '2-digit', month: '2-digit' }).format(d);
+        var gun = new Intl.DateTimeFormat('tr-TR', { timeZone: PIYASA_SAAT_DILIMI, day: '2-digit', month: '2-digit' }).format(d);
         return gun + ' ' + saat;
     }
 
@@ -488,7 +439,6 @@
         this._lastOk = false;
         this._lastError = null;
         this._lastUpdate = null;
-        this._dataTime = null;
         this._checked = false;
     }
 
@@ -513,12 +463,11 @@
         this._emit([]);
     };
 
-    LiveMarketService.prototype._applyOk = function (state, dataTime) {
+    LiveMarketService.prototype._applyOk = function (state) {
         this._checked = true;
         this._lastOk = true;
         this._lastError = null;
         this._lastUpdate = new Date().toISOString();
-        this._dataTime = dataTime || null;
         this._state = state;
         this._emit(getQuotesArray(state));
     };
@@ -534,7 +483,7 @@
                 self._applyError(new Error('incomplete payload'));
                 return;
             }
-            self._applyOk(state, findApiTime(data));
+            self._applyOk(state);
         }).catch(function (err) {
             self._fetching = false;
             self._applyError(err);
@@ -559,24 +508,16 @@
     };
 
     /**
-     * Veri tazeliği: kaynağın verdiği güncelleme zamanına göre.
-     * durum: 'canli' | 'eski' | 'bilinmiyor' (kaynak saat vermiyor) | 'hata'
-     * saat: "SS:DD" (başka günse "GG.AA SS:DD")
+     * Piyasa durumu (takvime göre) ve son başarılı çekim saati.
+     * durum: 'acik' | 'kapali' | 'hata'.  saat: bizim son çekimimiz (kaynağın "güncelleme" alanı değil).
      */
     LiveMarketService.prototype.getFreshness = function () {
         if (!this._lastOk) {
-            return { durum: 'hata', canli: false, kaynakSaati: false, saat: null, saniyeli: null };
+            return { durum: 'hata', acik: false, saat: null };
         }
-        var kaynakSaati = !!this._dataTime;
-        var t = this._dataTime || (this._lastUpdate ? new Date(this._lastUpdate) : null);
-        var eski = kaynakSaati ? (Date.now() - t.getTime() > STALE_MS) : false;
-        return {
-            durum: kaynakSaati ? (eski ? 'eski' : 'canli') : 'bilinmiyor',
-            canli: kaynakSaati && !eski,
-            kaynakSaati: kaynakSaati,
-            saat: formatClock(t, false),
-            saniyeli: formatClock(t, true)
-        };
+        var acik = piyasaAcikMi();
+        var cekim = this._lastUpdate ? new Date(this._lastUpdate) : null;
+        return { durum: acik ? 'acik' : 'kapali', acik: acik, saat: formatClock(cekim, false) };
     };
 
     LiveMarketService.prototype.getStatus = function () {
@@ -584,9 +525,8 @@
             ok: this._lastOk,
             checked: this._checked,
             lastUpdate: this._lastUpdate,
-            dataTime: this._dataTime ? this._dataTime.toISOString() : null,
             detail: this._lastOk
-                ? 'Canlı kaynak aktif'
+                ? 'Kaynak aktif'
                 : (this._lastError ? ('Kaynak hatası: ' + this._lastError) : 'Henüz kontrol edilmedi'),
             source: API_URL
         };
@@ -601,7 +541,7 @@
         LiveMarketService: LiveMarketService,
         TAB_INSTRUMENTS: TAB_INSTRUMENTS,
         filterQuotesByTab: filterQuotesByTab,
-        STALE_MS: STALE_MS
+        piyasaAcikMi: piyasaAcikMi
     };
 }(window));
 
