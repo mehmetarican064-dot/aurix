@@ -6,6 +6,8 @@
 
     var API_URL = 'https://finans.truncgil.com/v4/today.json';
     var FETCH_TIMEOUT_MS = 12000;
+    /* Kaynak saati bu süreden eskiyse "CANLI" yerine son güncelleme saati yazılır */
+    var STALE_MS = 15 * 60 * 1000;
 
     var TAB_INSTRUMENTS = {
         kuyumcu: [
@@ -38,6 +40,14 @@
     ];
 
     var ESNAF_MARJ = { alis: 4, satis: 6 };
+
+    /* Tek değerli (yalnızca alış ya da yalnızca satış) satırlar */
+    var TEK_YON = {
+        kapalicarsiAlis: 'alis',
+        kapalicarsiSatis: 'satis',
+        aurixEsnafAlis: 'alis',
+        aurixEsnafSatis: 'satis'
+    };
 
     var INSTRUMENT_META = {
         kapalicarsiAlis: {
@@ -170,14 +180,16 @@
         }
     };
 
-    function makeRaw(id, deger, degisim) {
+    /* alis / satis: API'den gelen ayrı değerler (yoksa null). pct: API'nin yüzde değişimi. */
+    function makeRaw(id, alis, satis, pct) {
         var meta = INSTRUMENT_META[id];
         return {
             id: id,
             etiket: meta.etiket,
             birim: meta.birim,
-            deger: deger,
-            degisim: degisim || 0
+            alis: alis != null ? alis : null,
+            satis: satis != null ? satis : null,
+            pct: pct || 0
         };
     }
 
@@ -210,8 +222,21 @@
         return {
             alis: b != null ? b : s,
             satis: s != null ? s : b,
+            hasAlis: b != null,
+            hasSatis: s != null,
             change: num(row.Change) || 0
         };
+    }
+
+    /* API'deki alış/satışı olduğu gibi al (ortalama yok) */
+    function fromPair(id, p) {
+        if (!p) return makeRaw(id, null, null, 0);
+        return makeRaw(id, p.hasAlis ? p.alis : null, p.hasSatis ? p.satis : null, p.change);
+    }
+
+    /* API'de karşılığı olmayan kalemler: dayanak fiyatın çarpanla ölçeklenmiş hali */
+    function fromScaled(id, base, factor) {
+        return makeRaw(id, base.alis * factor, base.satis * factor, base.change);
     }
 
     function buildStateFromApi(data) {
@@ -243,69 +268,54 @@
 
         if (!has && !gra && !usd) return null;
 
-        var hasMid = has ? (has.alis + has.satis) / 2 : (gra ? (gra.alis + gra.satis) / 2 : null);
-        if (hasMid == null) return null;
+        var base = has || gra;
+        if (!base) return null;
 
-        var hasChg = has ? changeAbs(data.HAS, hasMid) : (gra ? changeAbs(data.GRA, hasMid) : 0);
-        var kapAli = gra ? gra.alis : has.alis;
-        var kapSat = gra ? gra.satis : has.satis;
-        var kapChg = gra ? changeAbs(data.GRA, (kapAli + kapSat) / 2) : hasChg;
+        var kap = gra || has;
 
         var state = {
-            kapalicarsiAlis: makeRaw('kapalicarsiAlis', Math.round(kapAli), Math.round(kapChg)),
-            kapalicarsiSatis: makeRaw('kapalicarsiSatis', Math.round(kapSat), Math.round(kapChg)),
-            gumus: makeRaw('gumus', gumus ? ((gumus.alis + gumus.satis) / 2) : 0, gumus ? changeAbs(data.GUMUS, (gumus.alis + gumus.satis) / 2) : 0),
-            dolar: makeRaw('dolar', usd ? ((usd.alis + usd.satis) / 2) : 0, usd ? changeAbs(data.USD, (usd.alis + usd.satis) / 2) : 0),
-            euro: makeRaw('euro', eur ? ((eur.alis + eur.satis) / 2) : 0, eur ? changeAbs(data.EUR, (eur.alis + eur.satis) / 2) : 0),
-            sterlin: makeRaw('sterlin', gbp ? ((gbp.alis + gbp.satis) / 2) : 0, gbp ? changeAbs(data.GBP, (gbp.alis + gbp.satis) / 2) : 0),
-            frank: makeRaw('frank', chf ? ((chf.alis + chf.satis) / 2) : 0, chf ? changeAbs(data.CHF, (chf.alis + chf.satis) / 2) : 0),
-            yen: makeRaw('yen', jpy ? ((jpy.alis + jpy.satis) / 2) : 0, jpy ? changeAbs(data.JPY, (jpy.alis + jpy.satis) / 2) : 0),
-            riyal: makeRaw('riyal', sar ? ((sar.alis + sar.satis) / 2) : 0, sar ? changeAbs(data.SAR, (sar.alis + sar.satis) / 2) : 0),
-            dirhem: makeRaw('dirhem', aed ? ((aed.alis + aed.satis) / 2) : 0, aed ? changeAbs(data.AED, (aed.alis + aed.satis) / 2) : 0),
-            kanada: makeRaw('kanada', cad ? ((cad.alis + cad.satis) / 2) : 0, cad ? changeAbs(data.CAD, (cad.alis + cad.satis) / 2) : 0),
-            avustralya: makeRaw('avustralya', aud ? ((aud.alis + aud.satis) / 2) : 0, aud ? changeAbs(data.AUD, (aud.alis + aud.satis) / 2) : 0),
-            ruble: makeRaw('ruble', rub ? ((rub.alis + rub.satis) / 2) : 0, rub ? changeAbs(data.RUB, (rub.alis + rub.satis) / 2) : 0),
-            manat: makeRaw('manat', azn ? ((azn.alis + azn.satis) / 2) : 0, azn ? changeAbs(data.AZN, (azn.alis + azn.satis) / 2) : 0),
-            yuan: makeRaw('yuan', cny ? ((cny.alis + cny.satis) / 2) : 0, cny ? changeAbs(data.CNY, (cny.alis + cny.satis) / 2) : 0),
-            onsAltin: makeRaw('onsAltin', ons && (ons.satis || ons.alis) ? (ons.satis || ons.alis) : 0, ons ? changeAbs(data.ONS, ons.satis || ons.alis) : 0)
+            kapalicarsiAlis: makeRaw('kapalicarsiAlis', kap.alis, null, kap.change),
+            kapalicarsiSatis: makeRaw('kapalicarsiSatis', null, kap.satis, kap.change),
+            gumus: fromPair('gumus', gumus),
+            dolar: fromPair('dolar', usd),
+            euro: fromPair('euro', eur),
+            sterlin: fromPair('sterlin', gbp),
+            frank: fromPair('frank', chf),
+            yen: fromPair('yen', jpy),
+            riyal: fromPair('riyal', sar),
+            dirhem: fromPair('dirhem', aed),
+            kanada: fromPair('kanada', cad),
+            avustralya: fromPair('avustralya', aud),
+            ruble: fromPair('ruble', rub),
+            manat: fromPair('manat', azn),
+            yuan: fromPair('yuan', cny),
+            onsAltin: fromPair('onsAltin', ons)
         };
 
-        state.aurixEsnafAlis = makeRaw('aurixEsnafAlis', Math.round(kapAli + ESNAF_MARJ.alis), Math.round(kapChg));
-        state.aurixEsnafSatis = makeRaw('aurixEsnafSatis', Math.round(kapSat + ESNAF_MARJ.satis), Math.round(kapChg));
+        state.aurixEsnafAlis = makeRaw('aurixEsnafAlis', kap.alis + ESNAF_MARJ.alis, null, kap.change);
+        state.aurixEsnafSatis = makeRaw('aurixEsnafSatis', null, kap.satis + ESNAF_MARJ.satis, kap.change);
 
-        state.hasAltin = makeRaw('hasAltin', Math.round(hasMid), Math.round(hasChg));
-        state.ayar24 = makeRaw('ayar24', Math.round(hasMid), Math.round(hasChg));
+        state.hasAltin = fromPair('hasAltin', base);
+        state.ayar24 = fromPair('ayar24', base);
 
-        var a22mid = yia ? (yia.alis + yia.satis) / 2 : hasMid * 22 / 24;
-        var a22chg = yia ? changeAbs(data.YIA, a22mid) : hasChg * 22 / 24;
-        state.ayar22 = makeRaw('ayar22', Math.round(a22mid), Math.round(a22chg));
+        state.ayar22 = yia ? fromPair('ayar22', yia) : fromScaled('ayar22', base, 22 / 24);
+        state.ayar18 = a18 ? fromPair('ayar18', a18) : fromScaled('ayar18', base, 18 / 24);
+        state.ayar14 = a14 ? fromPair('ayar14', a14) : fromScaled('ayar14', base, 14 / 24);
+        state.ayar8 = fromScaled('ayar8', base, 8 / 24);
 
-        var a18mid = a18 ? (a18.alis + a18.satis) / 2 : hasMid * 18 / 24;
-        var a18chg = a18 ? changeAbs(data['18AYARALTIN'], a18mid) : hasChg * 18 / 24;
-        state.ayar18 = makeRaw('ayar18', Math.round(a18mid), Math.round(a18chg));
+        state.gramAltin = fromPair('gramAltin', gra || base);
 
-        var a14mid = a14 ? (a14.alis + a14.satis) / 2 : hasMid * 14 / 24;
-        var a14chg = a14 ? changeAbs(data['14AYARALTIN'], a14mid) : hasChg * 14 / 24;
-        state.ayar14 = makeRaw('ayar14', Math.round(a14mid), Math.round(a14chg));
-
-        state.ayar8 = makeRaw('ayar8', Math.round(hasMid * 8 / 24), Math.round(hasChg * 8 / 24));
-
-        var graMid = gra ? (gra.alis + gra.satis) / 2 : hasMid;
-        state.gramAltin = makeRaw('gramAltin', Math.round(graMid), Math.round(gra ? changeAbs(data.GRA, graMid) : hasChg));
-
-        function coin(id, p, apiKey, factor) {
-            var m = p ? (p.alis + p.satis) / 2 : hasMid * factor;
-            var c = p ? changeAbs(data[apiKey], m) : hasChg * factor;
-            state[id] = makeRaw(id, Math.round(m), Math.round(c));
+        function coin(id, p, factor) {
+            state[id] = p ? fromPair(id, p) : fromScaled(id, base, factor);
         }
 
-        coin('ceyrekAltin', ceyrek, 'CEYREKALTIN', 1.632);
-        coin('yarimAltin', yarim, 'YARIMALTIN', 3.264);
-        coin('tamAltin', tam, 'TAMALTIN', 7.216);
-        coin('cumhuriyetAltini', cumhuriyet, 'CUMHURIYETALTINI', 6.696);
-        coin('ataAltin', ata, 'ATAALTIN', 7.390);
-        coin('resatAltini', resat, 'RESATALTIN', 7.320);
-        state.hediyelikAltin = makeRaw('hediyelikAltin', Math.round(hasMid * 1.050), Math.round(hasChg * 1.050));
+        coin('ceyrekAltin', ceyrek, 1.632);
+        coin('yarimAltin', yarim, 3.264);
+        coin('tamAltin', tam, 7.216);
+        coin('cumhuriyetAltini', cumhuriyet, 6.696);
+        coin('ataAltin', ata, 7.390);
+        coin('resatAltini', resat, 7.320);
+        state.hediyelikAltin = fromScaled('hediyelikAltin', base, 1.050);
 
         return state;
     }
@@ -325,10 +335,8 @@
         return intPart + ',' + pairParts[1];
     }
 
-    function formatDegisimPct(delta, deger) {
-        var base = Number(deger) || 0;
-        if (!base) return { text: '0,00%', yon: 'flat' };
-        var pct = (Number(delta) || 0) / base * 100;
+    function formatDegisimPct(pctVal) {
+        var pct = Number(pctVal) || 0;
         if (!isFinite(pct) || Math.abs(pct) < 0.005) {
             return { text: '0,00%', yon: 'flat' };
         }
@@ -339,14 +347,23 @@
         };
     }
 
+    function fmtDeger(v, meta) {
+        return v == null ? '—' : formatTrNumber(v, meta);
+    }
+
     function toDisplayQuote(raw) {
         var meta = INSTRUMENT_META[raw.id] || {};
-        var delta = raw.degisim || 0;
-        var deg = formatDegisimPct(delta, raw.deger);
+        var deg = formatDegisimPct(raw.pct);
+        var alis = fmtDeger(raw.alis, meta);
+        var satis = fmtDeger(raw.satis, meta);
         return {
             id: raw.id,
             etiket: raw.etiket,
-            deger: formatTrNumber(raw.deger, meta),
+            alis: alis,
+            satis: satis,
+            /* eski alan: tek değer gereken yerler için (satış, yoksa alış) */
+            deger: satis !== '—' ? satis : alis,
+            tek: TEK_YON[raw.id] || null,
             birim: raw.birim,
             degisim: deg.text,
             yon: deg.yon,
@@ -366,6 +383,79 @@
         return QUOTE_ORDER.map(function (id) {
             return toDisplayQuote(state[id]);
         });
+    }
+
+    /* ---- API güncelleme zamanı ---- */
+
+    var ZAMAN_ANAHTARLARI = [
+        'Update_Date', 'update_date', 'UpdateDate', 'updateDate', 'Updated', 'updated',
+        'Last_Update', 'lastUpdate', 'Date', 'date', 'Timestamp', 'timestamp'
+    ];
+
+    function parseApiTime(v) {
+        if (v == null || v === '') return null;
+        var d = null;
+        if (typeof v === 'number') {
+            d = new Date(v < 1e12 ? v * 1000 : v);
+            return isNaN(d.getTime()) ? null : d;
+        }
+        var s = String(v).trim();
+        var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/);
+        var iso = null;
+        if (m) {
+            var tz = m[7];
+            if (!tz) tz = '+03:00';
+            else if (tz !== 'Z' && tz.length === 5) tz = tz.slice(0, 3) + ':' + tz.slice(3);
+            iso = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':' + (m[6] || '00') + tz;
+        } else {
+            m = s.match(/^(\d{2})\.(\d{2})\.(\d{4})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/);
+            if (m) {
+                iso = m[3] + '-' + m[2] + '-' + m[1] + 'T' + m[4] + ':' + m[5] + ':' + (m[6] || '00') + '+03:00';
+            }
+        }
+        if (!iso) return null;
+        d = new Date(iso);
+        return isNaN(d.getTime()) ? null : d;
+    }
+
+    function zamanBul(obj) {
+        if (!obj || typeof obj !== 'object') return null;
+        for (var i = 0; i < ZAMAN_ANAHTARLARI.length; i++) {
+            var d = parseApiTime(obj[ZAMAN_ANAHTARLARI[i]]);
+            if (d) return d;
+        }
+        return null;
+    }
+
+    /* Önce JSON'un kendi güncelleme zamanı; yoksa HAS / GRA / USD satırlarındaki en yeni zaman */
+    function findApiTime(data) {
+        var top = zamanBul(data);
+        if (top) return top;
+        var best = null;
+        ['HAS', 'GRA', 'USD'].forEach(function (k) {
+            var d = zamanBul(data && data[k]);
+            if (d && (!best || d.getTime() > best.getTime())) best = d;
+        });
+        return best;
+    }
+
+    var TR_ZONE = 'Europe/Istanbul';
+
+    function trGunAnahtari(d) {
+        return new Intl.DateTimeFormat('tr-TR', {
+            timeZone: TR_ZONE, year: 'numeric', month: '2-digit', day: '2-digit'
+        }).format(d);
+    }
+
+    /* Bugünse "SS:DD", başka bir günse "GG.AA SS:DD" (hafta sonu piyasa kapalı) */
+    function formatClock(d, withSeconds) {
+        if (!d) return null;
+        var opts = { timeZone: TR_ZONE, hour: '2-digit', minute: '2-digit', hour12: false };
+        if (withSeconds) opts.second = '2-digit';
+        var saat = new Intl.DateTimeFormat('tr-TR', opts).format(d);
+        if (trGunAnahtari(d) === trGunAnahtari(new Date())) return saat;
+        var gun = new Intl.DateTimeFormat('tr-TR', { timeZone: TR_ZONE, day: '2-digit', month: '2-digit' }).format(d);
+        return gun + ' ' + saat;
     }
 
     function fetchJson(url) {
@@ -398,6 +488,7 @@
         this._lastOk = false;
         this._lastError = null;
         this._lastUpdate = null;
+        this._dataTime = null;
         this._checked = false;
     }
 
@@ -422,11 +513,12 @@
         this._emit([]);
     };
 
-    LiveMarketService.prototype._applyOk = function (state) {
+    LiveMarketService.prototype._applyOk = function (state, dataTime) {
         this._checked = true;
         this._lastOk = true;
         this._lastError = null;
         this._lastUpdate = new Date().toISOString();
+        this._dataTime = dataTime || null;
         this._state = state;
         this._emit(getQuotesArray(state));
     };
@@ -442,7 +534,7 @@
                 self._applyError(new Error('incomplete payload'));
                 return;
             }
-            self._applyOk(state);
+            self._applyOk(state, findApiTime(data));
         }).catch(function (err) {
             self._fetching = false;
             self._applyError(err);
@@ -466,11 +558,33 @@
         return this._state ? getQuotesArray(this._state) : [];
     };
 
+    /**
+     * Veri tazeliği: kaynağın verdiği güncelleme zamanına göre.
+     * durum: 'canli' | 'eski' | 'bilinmiyor' (kaynak saat vermiyor) | 'hata'
+     * saat: "SS:DD" (başka günse "GG.AA SS:DD")
+     */
+    LiveMarketService.prototype.getFreshness = function () {
+        if (!this._lastOk) {
+            return { durum: 'hata', canli: false, kaynakSaati: false, saat: null, saniyeli: null };
+        }
+        var kaynakSaati = !!this._dataTime;
+        var t = this._dataTime || (this._lastUpdate ? new Date(this._lastUpdate) : null);
+        var eski = kaynakSaati ? (Date.now() - t.getTime() > STALE_MS) : false;
+        return {
+            durum: kaynakSaati ? (eski ? 'eski' : 'canli') : 'bilinmiyor',
+            canli: kaynakSaati && !eski,
+            kaynakSaati: kaynakSaati,
+            saat: formatClock(t, false),
+            saniyeli: formatClock(t, true)
+        };
+    };
+
     LiveMarketService.prototype.getStatus = function () {
         return {
             ok: this._lastOk,
             checked: this._checked,
             lastUpdate: this._lastUpdate,
+            dataTime: this._dataTime ? this._dataTime.toISOString() : null,
             detail: this._lastOk
                 ? 'Canlı kaynak aktif'
                 : (this._lastError ? ('Kaynak hatası: ' + this._lastError) : 'Henüz kontrol edilmedi'),
@@ -486,7 +600,8 @@
         create: create,
         LiveMarketService: LiveMarketService,
         TAB_INSTRUMENTS: TAB_INSTRUMENTS,
-        filterQuotesByTab: filterQuotesByTab
+        filterQuotesByTab: filterQuotesByTab,
+        STALE_MS: STALE_MS
     };
 }(window));
 

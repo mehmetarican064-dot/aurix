@@ -13524,3 +13524,94 @@ button.nav__link {
 }
 
 
+
+/* ================================================================
+   Piyasa: Alış / Satış ayrı gösterim, kaynak saati, bilgi notu
+   ================================================================ */
+
+/* Terminal tablosu: Enstrüman | Alış | Satış | Değişim */
+.hero-terminal__thead,
+.terminal-row {
+    grid-template-columns: 1.3fr 1fr 1fr 0.8fr;
+}
+
+.hero-terminal__thead span:nth-child(4) { text-align: right; }
+
+.terminal-row__fiyat--bos {
+    color: var(--aurix-muted);
+    font-weight: 500;
+}
+
+/* "CANLI" yerine son güncelleme yazıldığında (veri eski / saat yok) */
+.hero-terminal__canli--eski { color: var(--aurix-muted); letter-spacing: 0.04em; }
+
+.hero-terminal__canli--eski .hero-terminal__dot {
+    background: var(--aurix-muted);
+    box-shadow: none;
+    animation: none;
+}
+
+.hero.hero--ticaret .hero--ticaret__live--eski { color: #9a9aa3; }
+
+.hero.hero--ticaret .hero--ticaret__live--eski .hero--ticaret__live-dot { background: #7c7c85; }
+
+/* Ticker kartı: iki değer yan yana */
+.piyasa-kart__alt {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--aurix-muted);
+}
+
+.piyasa-kart--cift .piyasa-kart__deger-satir { flex-wrap: wrap; gap: 2px 6px; }
+
+.piyasa-kart--cift .piyasa-kart__deger { font-size: 14px; }
+
+/* Hero şeridi: Alış ve Satış alt alta */
+.hero.hero--ticaret .hero--ticaret__rate--cift {
+    grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 10rem) 4.75rem;
+}
+
+.hero.hero--ticaret .hero--ticaret__rate--cift .hero--ticaret__rate-value { font-size: 14px; }
+
+.hero.hero--ticaret .hero--ticaret__rate--featured.hero--ticaret__rate--cift .hero--ticaret__rate-value { font-size: 15.5px; }
+
+.hero.hero--ticaret .hero--ticaret__rate-line {
+    display: flex;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.hero.hero--ticaret .hero--ticaret__rate-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8a8a94;
+}
+
+/* Bilgi notu */
+.piyasa-not {
+    margin: 10px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--aurix-muted);
+}
+
+.piyasa-not--hero { margin: 8px 0 0; font-size: 10.5px; }
+
+@media (max-width: 767px) {
+    .hero.hero--ticaret .hero--ticaret__rate--cift {
+        grid-template-columns: minmax(0, 1fr) minmax(7.25rem, 8.75rem) 3.6rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .terminal-row__fiyat small { display: none; }
+
+    .hero-terminal__thead,
+    .terminal-row { gap: 4px; }
+}

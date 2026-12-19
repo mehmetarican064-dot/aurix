@@ -1312,14 +1312,34 @@
         return { ok: ok, cls: cls, metin: k.degisim || '—' };
     }
 
+    function piyasaDegerBos(v) {
+        return v == null || String(v).trim() === '' || v === '—';
+    }
+
+    /* Alış ve Satış ayrı gösterilir (ortalama yok). Tek değerli satırlarda etiket zaten Alış/Satış. */
+    function piyasaDegerler(k) {
+        if (k.tek) return [{ ad: '', v: k.deger }];
+        var out = [];
+        if (!piyasaDegerBos(k.alis)) out.push({ ad: 'Alış', v: k.alis });
+        if (!piyasaDegerBos(k.satis)) out.push({ ad: 'Satış', v: k.satis });
+        if (!out.length) out.push({ ad: '', v: '—' });
+        return out;
+    }
+
     function piyasaKartHtml(k) {
         var d = piyasaDegisimGoster(k);
         var grupCls = k.grup ? ' piyasa-kart--' + k.grup : '';
         var premiumCls = k.premium ? ' piyasa-kart--premium-esnaf' : '';
-        return '<div class="piyasa-kart' + grupCls + premiumCls + '" data-piyasa="' + esc(k.id) + '">' +
+        var degerler = piyasaDegerler(k);
+        var ciftCls = degerler.length > 1 ? ' piyasa-kart--cift' : '';
+        var degerHtml = degerler.map(function (x) {
+            return (x.ad ? '<span class="piyasa-kart__alt">' + esc(x.ad) + '</span>' : '') +
+                '<span class="piyasa-kart__deger">' + esc(piyasaDegerBos(x.v) ? '—' : x.v) + '</span>';
+        }).join('');
+        return '<div class="piyasa-kart' + grupCls + premiumCls + ciftCls + '" data-piyasa="' + esc(k.id) + '">' +
             '<span class="piyasa-kart__etiket">' + esc(k.etiket) + '</span>' +
             '<div class="piyasa-kart__deger-satir">' +
-            '<span class="piyasa-kart__deger">' + esc((k.deger != null && String(k.deger).trim() !== '') ? k.deger : '—') + '</span>' +
+            degerHtml +
             '<span class="piyasa-kart__birim">' + esc(k.birim || '') + '</span>' +
             '</div>' +
             '<span class="piyasa-kart__degisim ' + d.cls + '">' + d.ok + esc(d.metin) + '</span>' +
@@ -1421,20 +1441,41 @@
         });
     }
 
+    /* CANLI etiketi ve saat: tarayıcı saati değil, kaynağın verdiği güncelleme zamanı.
+       Veri 15 dakikadan eskiyse "CANLI" yerine "Son güncelleme: SS:DD" yazılır. */
+    function heroTerminalDurumGuncelle() {
+        var saatEl = $('heroTerminalSaat');
+        var canliEl = $('heroTerminalCanli');
+        var canliMetin = $('heroTerminalCanliMetin');
+        var guncellemeEl = $('heroTerminalGuncelleme');
+        var fr = marketService && typeof marketService.getFreshness === 'function'
+            ? marketService.getFreshness()
+            : null;
+        var durum = fr ? fr.durum : 'hata';
+        var canli = durum === 'canli';
+        if (canliEl) canliEl.classList.toggle('hero-terminal__canli--eski', !canli);
+        if (canliMetin) {
+            canliMetin.textContent = canli ? 'CANLI'
+                : (durum === 'eski' ? ('Son güncelleme: ' + fr.saat)
+                    : (durum === 'bilinmiyor' ? 'Saat bilgisi yok' : 'Veri yok'));
+        }
+        if (saatEl) saatEl.textContent = fr && fr.kaynakSaati ? fr.saat : '--:--';
+        if (guncellemeEl) {
+            guncellemeEl.textContent = (durum === 'canli' || durum === 'eski')
+                ? 'Kaynak güncellemesi: ' + fr.saat
+                : (durum === 'bilinmiyor' ? 'Kaynak saat bilgisi vermiyor' : 'Güncelleme: —');
+        }
+    }
+
+    function terminalHucre(deger, sinif, goster, birim) {
+        var bos = !goster || piyasaDegerBos(deger);
+        return '<span class="terminal-row__fiyat ' + sinif + (bos ? ' terminal-row__fiyat--bos' : '') + '">' +
+            (bos ? '—' : esc(deger) + birim) + '</span>';
+    }
+
     function renderHeroTerminal(quotes) {
         var body = $('heroTerminalBody');
-        var saatEl = $('heroTerminalSaat');
-        var guncellemeEl = $('heroTerminalGuncelleme');
-        if (saatEl) {
-            saatEl.textContent = new Intl.DateTimeFormat('tr-TR', {
-                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-            }).format(new Date());
-        }
-        if (guncellemeEl) {
-            guncellemeEl.textContent = 'Güncelleme: ' + new Intl.DateTimeFormat('tr-TR', {
-                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-            }).format(new Date());
-        }
+        heroTerminalDurumGuncelle();
         if (!body) return;
         var filtered = quotes && quotes.length ? piyasaFiltreliKotasyonlar() : [];
         if (!filtered.length) {
@@ -1455,21 +1496,20 @@
             var grupCls = q.grup ? ' terminal-row--' + esc(q.grup) : '';
             var premiumCls = q.premium ? ' terminal-row--premium-esnaf' : '';
             var birim = q.birim ? '<small>' + esc(q.birim) + '</small>' : '';
-            var deger = (q.deger != null && String(q.deger).trim() !== '') ? esc(q.deger) : '—';
+            var alisGoster = !q.tek || q.tek === 'alis';
+            var satisGoster = !q.tek || q.tek === 'satis';
             return '<div class="terminal-row' + grupCls + premiumCls + ' ' + cls + '" data-quote="' + esc(q.id) + '">' +
                 '<span class="terminal-row__sembol">' + esc(q.etiket || q.ad || '') + '</span>' +
-                '<span class="terminal-row__fiyat">' + deger + birim + '</span>' +
+                terminalHucre(q.alis, 'terminal-row__alis', alisGoster, birim) +
+                terminalHucre(q.satis, 'terminal-row__satis', satisGoster, birim) +
                 '<span class="terminal-row__degisim">' + ok + esc(q.degisim || '—') + '</span>' +
                 '</div>';
         }).join('');
     }
 
     function heroTerminalSaatGuncelle() {
-        var saatEl = $('heroTerminalSaat');
-        if (!saatEl) return;
-        saatEl.textContent = new Intl.DateTimeFormat('tr-TR', {
-            hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
-        }).format(new Date());
+        if (!$('heroTerminalSaat')) return;
+        heroTerminalDurumGuncelle();
     }
 
     function initMarketService() {

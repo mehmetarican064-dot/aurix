@@ -75,7 +75,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://svsouqnhtlpcpdvqahmd.supabase.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=64">
+    <link rel="stylesheet" href="css/styles.css?v=65">
     <link rel="stylesheet" href="css/is-talebi.css?v=44">
     <link rel="stylesheet" href="css/admin.css?v=27">
 </head>
@@ -155,9 +155,9 @@
                             </div>
                             <div class="hero--ticaret__today-meta">
                                 <time class="hero--ticaret__today-stamp" id="heroTodayStamp" datetime="">--:--</time>
-                                <span class="hero--ticaret__live" aria-label="Canlı">
+                                <span class="hero--ticaret__live" id="heroTodayCanli">
                                     <span class="hero--ticaret__live-dot" aria-hidden="true"></span>
-                                    Canlı
+                                    <span id="heroTodayCanliMetin">Canlı</span>
                                 </span>
                             </div>
                         </header>
@@ -193,6 +193,7 @@
                                 </button>
                             </div>
                         </footer>
+                        <p class="piyasa-not piyasa-not--hero">Fiyatlar bilgi amaçlıdır, işlem fiyatı değildir. Kaynak: Truncgil Finans.</p>
                     </aside>
                 </div>
             </div>
@@ -335,6 +336,7 @@
                             </div>
                         </div>
                     </div>
+                    <p class="piyasa-not">Fiyatlar bilgi amaçlıdır, işlem fiyatı değildir. Kaynak: Truncgil Finans.</p>
                 </div>
             </div>
         </section>
@@ -488,7 +490,7 @@
                                 <span class="hero-terminal__subtitle">Piyasa Terminali</span>
                             </div>
                             <div class="hero-terminal__meta">
-                                <span class="hero-terminal__canli"><span class="hero-terminal__dot"></span>CANLI</span>
+                                <span class="hero-terminal__canli" id="heroTerminalCanli"><span class="hero-terminal__dot"></span><span id="heroTerminalCanliMetin">CANLI</span></span>
                                 <span class="hero-terminal__saat" id="heroTerminalSaat">--:--:--</span>
                             </div>
                         </div>
@@ -499,7 +501,8 @@
                         </div>
                         <div class="hero-terminal__thead">
                             <span>Enstrüman</span>
-                            <span>Fiyat</span>
+                            <span>Alış</span>
+                            <span>Satış</span>
                             <span>Değişim</span>
                         </div>
                         <div class="hero-terminal__body" id="heroTerminalBody">
@@ -514,6 +517,7 @@
                             <span id="heroTerminalGuncelleme">—</span>
                         </div>
                     </div>
+                    <p class="piyasa-not">Fiyatlar bilgi amaçlıdır, işlem fiyatı değildir. Kaynak: Truncgil Finans.</p>
                 </div>
             </div>
         </section>
@@ -1511,10 +1515,10 @@
     <script src="js/degerlendirme-sikayet.js?v=1" defer></script>
     <script src="js/authService.js?v=22" defer></script>
     <script src="js/panels.js?v=35" defer></script>
-    <script src="js/market-service.js?v=21" defer></script>
+    <script src="js/market-service.js?v=22" defer></script>
     <script src="js/admin-service.js?v=42" defer></script>
     <script src="js/admin.js?v=42" defer></script>
-    <script src="js/app.js?v=53" defer></script>
-    <script src="js/hero-piyasa.js?v=1" defer></script>
+    <script src="js/app.js?v=54" defer></script>
+    <script src="js/hero-piyasa.js?v=2" defer></script>
 </body>
 </html>
