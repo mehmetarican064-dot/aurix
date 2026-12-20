@@ -1500,11 +1500,25 @@
     }
 
     function heroTerminalSaatGuncelle() {
-        if (!$('heroTerminalSaat')) return;
+        if (!piyasaAktifMi() || !$('heroTerminalSaat')) return;
         heroTerminalDurumGuncelle();
     }
 
+    function piyasaAktifMi() {
+        return !!(window.MarketService && MarketService.aktif);
+    }
+
+    /* Piyasa kapalıyken (MarketService.aktif = false) piyasa arayüzü gizli kalır; açıksa gösterilir. */
+    function piyasaArayuzuUygula() {
+        var aktif = piyasaAktifMi();
+        document.querySelectorAll('[data-piyasa-ui]').forEach(function (el) {
+            el.hidden = !aktif;
+        });
+    }
+
     function initMarketService() {
+        piyasaArayuzuUygula();
+        if (!piyasaAktifMi()) return;
         if (!window.MarketService) {
             piyasaVeriGeldi = true;
             renderPiyasaBandi();
@@ -4365,6 +4379,7 @@
     }
 
     function sayfaGoster(id, opts) {
+        if (id === 'piyasa' && !piyasaAktifMi()) id = 'ana-sayfa';
         if (id === 'giris' || id === 'kayit') {
             navMenuKapat();
             uyelikModalAc(id === 'giris' ? 'giris' : 'kayit');

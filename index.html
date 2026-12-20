@@ -75,7 +75,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://svsouqnhtlpcpdvqahmd.supabase.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css?v=65">
+    <link rel="stylesheet" href="css/styles.css?v=66">
     <link rel="stylesheet" href="css/is-talebi.css?v=44">
     <link rel="stylesheet" href="css/admin.css?v=27">
 </head>
@@ -96,7 +96,7 @@
                 <a href="#" class="nav__link" data-scroll="acik-is-talepleri">İş Talepleri</a>
                 <a href="#" class="nav__link" data-nav="firmalar">Firmalar</a>
                 <a href="#" class="nav__link" data-nav="malzeme">Malzeme Pazarı</a>
-                <a href="#" class="nav__link" data-nav="piyasa">Piyasa</a>
+                <a href="#" class="nav__link" data-nav="piyasa" data-piyasa-ui hidden>Piyasa</a>
             </nav>
             <div class="nav__auth" id="navAuthAlani" aria-live="polite">
                 <button type="button" class="nav__link nav__link--cta nav__cta-sm" id="navKayitOl" data-nav="giris">GİRİŞ YAP</button>
@@ -144,11 +144,11 @@
                         <ul class="hero--ticaret__trust" aria-label="Platform güven işaretleri">
                             <li class="hero--ticaret__trust-item">Yayındaki Firmalar</li>
                             <li class="hero--ticaret__trust-item">Kayıtlı Teklif Süreci</li>
-                            <li class="hero--ticaret__trust-item">Piyasa Verileri</li>
+                            <li class="hero--ticaret__trust-item" data-piyasa-ui hidden>Piyasa Verileri</li>
                         </ul>
                     </div>
 
-                    <aside class="hero--ticaret__today" aria-labelledby="heroTodayBaslik">
+                    <aside class="hero--ticaret__today" aria-labelledby="heroTodayBaslik" data-piyasa-ui hidden>
                         <header class="hero--ticaret__today-head">
                             <div class="hero--ticaret__today-head-text">
                                 <h2 id="heroTodayBaslik" class="hero--ticaret__today-title">Referans Piyasa Fiyatları</h2>
@@ -311,7 +311,7 @@
         </section>
 
         <!-- 6. PİYASA — kompakt özet şerit -->
-        <section class="bolum bolum--piyasa-serit" id="piyasa-serit">
+        <section class="bolum bolum--piyasa-serit" id="piyasa-serit" data-piyasa-ui hidden>
             <div class="kapsayici piyasa-serit__kapsayici">
                 <div class="piyasa-serit__ust">
                     <div class="piyasa-serit__baslik-grup">
@@ -457,7 +457,7 @@
     </div>
 
     <!-- ===================== PİYASA ===================== -->
-    <div class="sayfa" data-sayfa="piyasa">
+    <div class="sayfa" data-sayfa="piyasa" data-piyasa-ui hidden>
         <section class="bolum bolum--piyasa-sayfa">
             <div class="kapsayici piyasa-sayfa__kapsayici">
                 <header class="piyasa-sayfa__hero">
@@ -980,7 +980,7 @@
                     <a href="#acik-is-talepleri" data-scroll="acik-is-talepleri">İş Talepleri</a>
                     <a href="#firmalar" data-nav="firmalar">Firmalar</a>
                     <a href="#malzeme" data-nav="malzeme">Malzeme Pazarı</a>
-                    <a href="#piyasa" data-nav="piyasa">Piyasa</a>
+                    <a href="#piyasa" data-nav="piyasa" data-piyasa-ui hidden>Piyasa</a>
                 </nav>
             </div>
             <div class="footer__kolon">
@@ -1515,10 +1515,10 @@
     <script src="js/degerlendirme-sikayet.js?v=1" defer></script>
     <script src="js/authService.js?v=22" defer></script>
     <script src="js/panels.js?v=35" defer></script>
-    <script src="js/market-service.js?v=24" defer></script>
+    <script src="js/market-service.js?v=25" defer></script>
     <script src="js/admin-service.js?v=42" defer></script>
     <script src="js/admin.js?v=42" defer></script>
-    <script src="js/app.js?v=56" defer></script>
-    <script src="js/hero-piyasa.js?v=3" defer></script>
+    <script src="js/app.js?v=57" defer></script>
+    <script src="js/hero-piyasa.js?v=4" defer></script>
 </body>
 </html>

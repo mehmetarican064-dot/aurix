@@ -148,6 +148,7 @@
             setTimeout(bindMarket, 200);
             return;
         }
+        if (!MarketService.aktif) return;   /* piyasa kapalı: istek atma */
         if (heroMarket) return;
         heroMarket = MarketService.create('live', { intervalMs: 60000 });
         heroMarket.subscribe(applyQuotes);

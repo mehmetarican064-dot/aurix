@@ -6,6 +6,11 @@
 
     var API_URL = 'https://finans.truncgil.com/v4/today.json';
     var FETCH_TIMEOUT_MS = 12000;
+
+    /* ---- Piyasa bölümünü aç / kapat (TEK YER) ----
+       false: piyasa menüde, ana sayfada ve Piyasa sayfasında gösterilmez, Truncgil'e istek atılmaz.
+       Geri açmak için true yapın ve index.html'de js dosyalarının ?v= numaralarını artırın. */
+    var PIYASA_AKTIF = false;
     /* ---- Piyasa takvimi (açık / kapalı) — değiştirmek için yalnızca bu sabitler ----
        Kaynağın Update_Date alanı her istekte o anki saati verdiği için tazelik kanıtı
        sayılmaz; açık/kapalı durumu yalnızca bu takvimden belirlenir. */
@@ -461,6 +466,7 @@
 
     LiveMarketService.prototype._fetch = function () {
         var self = this;
+        if (!PIYASA_AKTIF) return;
         if (self._fetching) return;
         self._fetching = true;
         fetchJson(API_URL).then(function (data) {
@@ -478,6 +484,7 @@
     };
 
     LiveMarketService.prototype.start = function () {
+        if (!PIYASA_AKTIF) return;
         this.stop();
         this._fetch();
         this._timer = setInterval(this._fetch.bind(this), this.intervalMs);
@@ -528,7 +535,8 @@
         LiveMarketService: LiveMarketService,
         TAB_INSTRUMENTS: TAB_INSTRUMENTS,
         filterQuotesByTab: filterQuotesByTab,
-        piyasaAcikMi: piyasaAcikMi
+        piyasaAcikMi: piyasaAcikMi,
+        aktif: PIYASA_AKTIF
     };
 }(window));
 

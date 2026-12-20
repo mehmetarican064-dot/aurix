@@ -13615,3 +13615,17 @@ button.nav__link {
     .hero-terminal__thead,
     .terminal-row { gap: 4px; }
 }
+
+/* ================================================================
+   Piyasa gizli (MarketService.aktif = false): arayüz kapalıyken kesin gizle
+   ================================================================ */
+[data-piyasa-ui][hidden] { display: none !important; }
+
+/* Hero'da fiyat kutusu yokken sol sütun tüm genişliği kullanır */
+.hero.hero--ticaret .hero--ticaret__grid:has(> .hero--ticaret__today[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.hero.hero--ticaret .hero--ticaret__grid:has(> .hero--ticaret__today[hidden]) .hero--ticaret__left {
+    max-width: 760px;
+}
