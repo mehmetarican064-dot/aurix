@@ -289,7 +289,7 @@
         if (beta) {
             beta.textContent = hasFirma
                 ? 'İşlerinizi, tekliflerinizi ve firma profilinizi tek panelden yönetin.'
-                : 'Canlı piyasayı takip edin, firmaları inceleyin veya iş talebi oluşturun.';
+                : 'Firmaları inceleyin veya iş talebi oluşturun.';
         }
     }
 
@@ -307,14 +307,17 @@
         return '<div class="fp-karsilama">' +
             '<h2 class="fp-karsilama__baslik">Hoş Geldiniz</h2>' +
             '<p class="fp-karsilama__aciklama">' +
-            'Canlı piyasayı takip edebilir, firmaları inceleyebilir, iş talebi oluşturabilir ' +
+            'Firmaları inceleyebilir, iş talebi oluşturabilir ' +
             'veya isterseniz firma hesabınızı oluşturabilirsiniz.' +
             '</p>' +
             '<div class="fp-karsilama__kartlar">' +
-            '<button type="button" class="fp-karsilama-kart" data-panel-aksiyon="piyasa">' +
-            '<span class="fp-karsilama-kart__baslik">Canlı Piyasa</span>' +
-            '<span class="fp-karsilama-kart__metin">Altın ve döviz fiyatlarını anlık takip edin.</span>' +
-            '</button>' +
+            /* Piyasa kartı yalnızca piyasa açıkken (MarketService.aktif) gösterilir */
+            (global.MarketService && global.MarketService.aktif
+                ? '<button type="button" class="fp-karsilama-kart" data-panel-aksiyon="piyasa">' +
+                    '<span class="fp-karsilama-kart__baslik">Piyasa</span>' +
+                    '<span class="fp-karsilama-kart__metin">Referans altın ve döviz fiyatlarına bakın.</span>' +
+                    '</button>'
+                : '') +
             '<button type="button" class="fp-karsilama-kart" data-panel-aksiyon="is-talebi">' +
             '<span class="fp-karsilama-kart__baslik">İş Talebi Oluştur</span>' +
             '<span class="fp-karsilama-kart__metin">İş yaptırmak için talep oluşturun, teklifleri alın.</span>' +
