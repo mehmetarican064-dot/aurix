@@ -291,6 +291,15 @@
     var marketService = null;
     var marketQuotes = [];
 
+    /* Şifre sıfırlama bağlantısıyla gelindi: yeni şifre belirlenene kadar kullanıcı giriş yapmış sayılmaz */
+    var sifreYenilemeBekliyor = false;
+
+    function sifreYenilemeDevamMi() {
+        if (sifreYenilemeBekliyor) return true;
+        return !!(window.AuthService && typeof AuthService.peekAuthIntent === 'function' &&
+            AuthService.peekAuthIntent() === 'recovery');
+    }
+
     // ================================================================
     // STORAGE ADAPTER (Supabase'e geçişte sadece bu katman değişir)
     // ================================================================
@@ -3276,6 +3285,7 @@
             if (eskiMenuCikis) eskiMenuCikis.remove();
 
             var user = window.AuthService ? AuthService.getCurrentUser() : null;
+            if (sifreYenilemeDevamMi()) user = null;
             var adminMi = !!(
                 user &&
                 (
@@ -4166,6 +4176,14 @@
         var el = $(id);
         if (!el) return;
 
+        /* Yeni şifre belirlemeden pencere kapatılırsa kurtarma oturumu açık kalmasın */
+        if (id === 'girisModal' && sifreYenilemeBekliyor) {
+            sifreYenilemeBekliyor = false;
+            if (window.AuthService && typeof AuthService.signOut === 'function') {
+                AuthService.signOut().catch(function () { /* ignore */ });
+            }
+        }
+
         function modalKapatBitir() {
             modalGecisTemizle(id);
             el.classList.remove('modal--acik', 'modal--gorunur', 'modal--kapanıyor');
@@ -4991,6 +5009,8 @@
                 ? AuthService.consumeAuthIntent()
                 : null;
             if (intent === 'recovery') {
+                sifreYenilemeBekliyor = true;
+                renderNavAuth();
                 sifreYenileFormGoster();
                 toast('Yeni şifrenizi belirleyin.', 'info');
                 return;
@@ -5025,9 +5045,14 @@
                 renderNavAuth();
                 renderAdminUI();
                 if (event === 'PASSWORD_RECOVERY') {
+                    sifreYenilemeBekliyor = true;
+                    renderNavAuth();
                     sifreYenileFormGoster();
                     return;
                 }
+                if (event === 'SIGNED_OUT') sifreYenilemeBekliyor = false;
+                /* Yeni şifre belirlenene kadar giriş sonrası işlemler (firma gönderimi, panele yönlendirme) yapılmaz */
+                if (sifreYenilemeDevamMi()) return;
                 /* TOKEN_REFRESHED / USER_UPDATED veri yüklemez — sonsuz RPC/GET döngüsü önlenir */
                 if (event === 'SIGNED_IN' && user && user.id) {
                     if (emailConfirmBekleniyor) {
@@ -5442,6 +5467,7 @@
                         authHataYerlestir(hataCtx, (res && res.error) || 'Şifre güncellenemedi.');
                         return;
                     }
+                    sifreYenilemeBekliyor = false;
                     sifreYenileForm.reset();
                     sifreKurallarGuncelle($('sifreYenileKurallar'), '');
                     sifreYenileBasariGoster();

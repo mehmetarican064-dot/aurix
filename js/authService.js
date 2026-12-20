@@ -341,7 +341,9 @@
                 typeH === 'magiclink' || typeH === 'invite') {
                 return 'confirmed';
             }
-            if (search.get('code') && !typeH) return 'confirmed';
+            /* Yalnızca code: e-posta doğrulama mı şifre sıfırlama mı belli değil.
+               "doğrulandı" sayılmaz; exchange sonrası resolveCodeIntent karar verir. */
+            if (search.get('code') && !typeH) return 'code';
             if (hash.get('access_token') && typeH) {
                 return typeH === 'recovery' ? 'recovery' : 'confirmed';
             }
@@ -433,6 +435,23 @@
             }
         }
 
+        /* code tek başına geldiyse niyeti oturumdan çöz: PASSWORD_RECOVERY olayı ya da
+           yakın zamanda şifre sıfırlama e-postası istenmiş kullanıcı → "recovery". */
+        function resolveCodeIntent(session) {
+            if (pendingAuthIntent && pendingAuthIntent !== 'code') return;
+            if (lastAuthEvent === 'PASSWORD_RECOVERY') {
+                pendingAuthIntent = 'recovery';
+                return;
+            }
+            var u = session && session.user;
+            var rs = u && u.recovery_sent_at ? Date.parse(u.recovery_sent_at) : NaN;
+            if (isFinite(rs) && Date.now() - rs < 60 * 60 * 1000) {
+                pendingAuthIntent = 'recovery';
+                return;
+            }
+            pendingAuthIntent = 'confirmed';
+        }
+
         function finishWithSession(session) {
             urlCallbackDone = true;
             markIntent();
@@ -453,6 +472,7 @@
                     });
                 }
                 var session = ex.data && ex.data.session;
+                resolveCodeIntent(session);
                 cleanAuthUrl();
                 return sb.auth.getSession().then(function (res) {
                     var s2 = res && res.data ? res.data.session : null;
