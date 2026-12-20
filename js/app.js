@@ -1328,14 +1328,13 @@
     function piyasaKartHtml(k) {
         var d = piyasaDegisimGoster(k);
         var grupCls = k.grup ? ' piyasa-kart--' + k.grup : '';
-        var premiumCls = k.premium ? ' piyasa-kart--premium-esnaf' : '';
         var degerler = piyasaDegerler(k);
         var ciftCls = degerler.length > 1 ? ' piyasa-kart--cift' : '';
         var degerHtml = degerler.map(function (x) {
             return (x.ad ? '<span class="piyasa-kart__alt">' + esc(x.ad) + '</span>' : '') +
                 '<span class="piyasa-kart__deger">' + esc(piyasaDegerBos(x.v) ? '—' : x.v) + '</span>';
         }).join('');
-        return '<div class="piyasa-kart' + grupCls + premiumCls + ciftCls + '" data-piyasa="' + esc(k.id) + '">' +
+        return '<div class="piyasa-kart' + grupCls + ciftCls + '" data-piyasa="' + esc(k.id) + '">' +
             '<span class="piyasa-kart__etiket">' + esc(k.etiket) + '</span>' +
             '<div class="piyasa-kart__deger-satir">' +
             degerHtml +
@@ -1490,9 +1489,8 @@
             var cls = yon === 'up' ? 'terminal-row--up' : (yon === 'down' ? 'terminal-row--down' : 'terminal-row--flat');
             var ok = yon === 'up' ? '▲ ' : (yon === 'down' ? '▼ ' : '');
             var grupCls = q.grup ? ' terminal-row--' + esc(q.grup) : '';
-            var premiumCls = q.premium ? ' terminal-row--premium-esnaf' : '';
             var birim = q.birim ? '<small>' + esc(q.birim) + '</small>' : '';
-            return '<div class="terminal-row' + grupCls + premiumCls + ' ' + cls + '" data-quote="' + esc(q.id) + '">' +
+            return '<div class="terminal-row' + grupCls + ' ' + cls + '" data-quote="' + esc(q.id) + '">' +
                 '<span class="terminal-row__sembol">' + esc(q.etiket || q.ad || '') + '</span>' +
                 terminalHucre(q.alis, 'terminal-row__alis', birim) +
                 terminalHucre(q.satis, 'terminal-row__satis', birim) +

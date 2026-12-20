@@ -16,7 +16,6 @@
 
     var TAB_INSTRUMENTS = {
         kuyumcu: [
-            'aurixEsnaf',
             'gramAltin',
             'hasAltin', 'ayar24', 'ayar22', 'ayar18', 'ayar14', 'ayar8',
             'ceyrekAltin', 'yarimAltin', 'tamAltin', 'cumhuriyetAltini',
@@ -34,7 +33,6 @@
     };
 
     var QUOTE_ORDER = [
-        'aurixEsnaf',
         'gramAltin',
         'hasAltin', 'ayar24', 'ayar22', 'ayar18', 'ayar14', 'ayar8',
         'ceyrekAltin', 'yarimAltin', 'tamAltin', 'cumhuriyetAltini',
@@ -43,13 +41,7 @@
         'kanada', 'avustralya', 'ruble', 'manat', 'yuan', 'onsAltin'
     ];
 
-    var ESNAF_MARJ = { alis: 4, satis: 6 };
-
     var INSTRUMENT_META = {
-        aurixEsnaf: {
-            etiket: 'Aurix Esnaf', birim: 'TL', decimals: 0, degisimDecimals: 0,
-            thousands: true, grup: 'aurix', derived: true, premium: true
-        },
         hasAltin: {
             etiket: 'Has Altın', birim: 'TL', decimals: 0, degisimDecimals: 0,
             thousands: true, grup: 'altin'
@@ -259,8 +251,6 @@
         var base = has || gra;
         if (!base) return null;
 
-        var kap = gra || has;
-
         var state = {
             gumus: fromPair('gumus', gumus),
             dolar: fromPair('dolar', usd),
@@ -278,8 +268,6 @@
             onsAltin: fromPair('onsAltin', ons)
         };
 
-        /* Aurix Esnaf: gram altın alış/satışına kodda sabit marj eklenir (ESNAF_MARJ) */
-        state.aurixEsnaf = makeRaw('aurixEsnaf', kap.alis + ESNAF_MARJ.alis, kap.satis + ESNAF_MARJ.satis, kap.change);
 
         state.hasAltin = fromPair('hasAltin', base);
         state.ayar24 = fromPair('ayar24', base);
@@ -352,8 +340,7 @@
             birim: raw.birim,
             degisim: deg.text,
             yon: deg.yon,
-            grup: meta.grup || 'doviz',
-            premium: !!meta.premium
+            grup: meta.grup || 'doviz'
         };
     }
 
