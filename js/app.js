@@ -4106,7 +4106,7 @@
         var sohbetBtn = $('detaySohbetBtn');
         if (sohbetBtn) {
             sohbetBtn.onclick = function () {
-                toast('Mesajlaşma yakında aktif olacak.', 'info');
+                toast('Firmalarla iş bazlı sohbet etmek için ilgili iş talebinin detayına girin.', 'info');
             };
         }
 

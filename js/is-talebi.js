@@ -104,13 +104,11 @@
 
     var GORUNURLUK = [
         { slug: 'tum_dogrulanmis_firmalar', ad: 'Tüm doğrulanmış firmalar' },
-        { slug: 'secilen_sehir', ad: 'Yalnızca seçilen şehirdeki firmalar' },
-        { slug: 'davet_edilen', ad: 'Davet edilen firmalar', yakinda: true }
+        { slug: 'secilen_sehir', ad: 'Yalnızca seçilen şehirdeki firmalar' }
     ];
 
     var DOSYA_GORUNURLUGU = [
-        { slug: 'talebi_gorenler', ad: 'Talep detayını görebilen firmalar' },
-        { slug: 'teklif_sonrasi', ad: 'Yalnızca teklif verdikten sonra', yakinda: true }
+        { slug: 'talebi_gorenler', ad: 'Talep detayını görebilen firmalar' }
     ];
 
     var state = {

@@ -356,7 +356,7 @@
         var f = filters || {};
         var lim = Math.min(Number(f.limit) || 24, 100);
         var q = sb.from('is_talepleri')
-            .select('id,baslik,kategori,sehir,ilce,teslim_tarihi,aciliyet,urun_turu,butce_tipi,butce_min,butce_max,para_birimi,durum,yayinlanma_tarihi,sahip_gizli,created_at')
+            .select('id,baslik,kategori,sehir,ilce,teslim_tarihi,aciliyet,urun_turu,butce_tipi,para_birimi,durum,yayinlanma_tarihi,sahip_gizli,created_at')
             .in('durum', ['teklif_bekliyor', 'Acik'])
             .order('created_at', { ascending: false })
             .limit(lim);
