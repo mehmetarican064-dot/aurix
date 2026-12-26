@@ -5257,6 +5257,27 @@ a.iletisim-kurumsal__deger:hover {
     }
 }
 
+/* 5 kart: mobilde son kart ortada, tablette 3+2, masaüstünde tek sıra */
+@media (max-width: 639px) {
+    .bolum--kategori .esnaf-kategori-grid--adet-5 .esnaf-kategori-kutu--pro:last-child {
+        grid-column: 1 / -1;
+        width: calc(50% - 5px);
+        justify-self: center;
+    }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+    .bolum--kategori .esnaf-kategori-grid--adet-5 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .bolum--kategori .esnaf-kategori-grid--adet-5 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
 .esnaf-kategori-kutu__sembol {
     display: flex;
     align-items: center;

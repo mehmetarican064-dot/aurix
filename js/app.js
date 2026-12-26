@@ -2865,8 +2865,11 @@
             return '<option value="' + s + '">' + s + '</option>';
         }).join('');
 
+        var yeniKatOpts = (AURIX_DATA.FIRMA_KAYIT_KATEGORILERI || AURIX_DATA.KATEGORILER).map(function (k) {
+            return '<option value="' + k.id + '">' + k.ikon + ' ' + k.ad + '</option>';
+        }).join('');
         var firmaBasvuruKat = $('firmaBasvuruKategori');
-        if (firmaBasvuruKat) firmaBasvuruKat.innerHTML = '<option value="" selected>Seçin</option>' + opts;
+        if (firmaBasvuruKat) firmaBasvuruKat.innerHTML = '<option value="" selected>Seçin</option>' + yeniKatOpts;
         var firmaBasvuruSehir = $('firmaBasvuruSehir');
         if (firmaBasvuruSehir) firmaBasvuruSehir.innerHTML = '<option value="" selected>Seçin</option>' + sehirOpts;
 

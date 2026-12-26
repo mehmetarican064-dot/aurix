@@ -192,15 +192,29 @@
 
     function katChipGrupHtml(seciliIds) {
         seciliIds = seciliIds || [];
-        var list = (global.AURIX_DATA && global.AURIX_DATA.KATEGORILER) || [];
-        return list.map(function (k) {
-            var secili = seciliIds.indexOf(k.id) !== -1 ||
-                seciliIds.indexOf(k.ad) !== -1 ||
-                seciliIds.some(function (s) {
-                    return String(s).toLocaleLowerCase('tr-TR') === String(k.ad).toLocaleLowerCase('tr-TR');
-                });
+        var data = global.AURIX_DATA || {};
+        var eskiListe = data.KATEGORILER || [];
+        var list = data.FIRMA_KAYIT_KATEGORILERI || eskiListe;
+        var tr = function (s) { return String(s).toLocaleLowerCase('tr-TR'); };
+        var yeniIdler = list.map(function (k) { return k.id; });
+        var html = list.map(function (k) {
+            /* Kayıtlı değer id, yeni ad veya eski ad (örn. "Çizimciler") olabilir */
+            var eski = eskiListe.filter(function (e) { return e.id === k.id; })[0];
+            var secili = seciliIds.some(function (s) {
+                return s === k.id || s === k.ad || (eski && s === eski.ad) ||
+                    tr(s) === tr(k.ad) || (eski && tr(s) === tr(eski.ad));
+            });
             return katChipHtml(k, secili);
         }).join('');
+        /* Eski kategori (yeni listede yok): kaybolmasın; "(eski)" olarak seçili görünür, kullanıcı kaldırabilir */
+        var eskiEklenen = {};
+        seciliIds.forEach(function (s) {
+            var e = eskiListe.filter(function (x) { return x.id === s || x.ad === s || tr(x.ad) === tr(s); })[0];
+            if (!e || yeniIdler.indexOf(e.id) !== -1 || eskiEklenen[e.id]) return;
+            eskiEklenen[e.id] = true;
+            html += katChipHtml({ id: e.id, ad: e.ad + ' (eski)', ikon: e.ikon }, true);
+        });
+        return html;
     }
 
     function tamamlamaBarHtml(firma) {

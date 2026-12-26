@@ -34,6 +34,22 @@ window.AURIX_DATA = {
         { id: 'tamir', ad: 'Tamir', ikon: '⚙️' }
     ],
 
+    /* Firma kayıt formu ve profil düzenleme için sadeleştirilmiş liste.
+       Yalnız KATEGORILER'deki mevcut id'ler; KATEGORILER eski kayıtların adını göstermek için aynen durur. */
+    FIRMA_KAYIT_KATEGORILERI: [
+        { id: 'cizimci', ad: 'CAD Çizim', ikon: '✏️' },
+        { id: 'dokumcu', ad: 'Döküm', ikon: '⚙️' },
+        { id: 'mihlamaci', ad: 'Mıhlama', ikon: '💍' },
+        { id: 'tas', ad: 'Taş', ikon: '🔮' },
+        { id: 'malzeme', ad: 'Malzeme Tedarik', ikon: '🧰' },
+        { id: 'aparat', ad: 'Aparat', ikon: '🔧' },
+        { id: 'ramat', ad: 'Ramat Evleri', ikon: '♻️' },
+        { id: 'bilezik', ad: 'Bilezik Üreticileri', ikon: '📿' },
+        { id: 'zincir', ad: 'Zincir Üreticileri', ikon: '⛓️' },
+        { id: 'kutu', ad: 'Kuyumcu Kutu Firmaları', ikon: '📦' },
+        { id: 'makine', ad: 'Makine Satıcıları', ikon: '🏭' }
+    ],
+
     /* 81 il — Türk alfabesine göre alfabetik (büyük harf; form seçimleriyle uyumlu) */
     SEHIRLER: [
         'ADANA', 'ADIYAMAN', 'AFYONKARAHİSAR', 'AĞRI', 'AKSARAY', 'AMASYA', 'ANKARA', 'ANTALYA',
@@ -155,11 +171,9 @@ window.AURIX_DATA = {
     /* Ana sayfa kategorileri — sayılar yalnızca canlı veriden gelir */
     ESNAF_ANA_KATEGORILER: [
         { id: 'cizimci', ad: 'CAD Çizim', sembol: '◇', aciklama: '3D model, teknik çizim ve STL teslimi.' },
-        { id: 'mumcu', ad: 'Mum Basım', sembol: '◆', aciklama: 'Kuyumcu mum basım ve model hazırlığı.' },
         { id: 'dokumcu', ad: 'Döküm', sembol: '⚙', aciklama: 'Altın, gümüş ve fantezi döküm üretimi.' },
         { id: 'mihlamaci', ad: 'Mıhlama', sembol: '◈', aciklama: 'Taş kitleme ve mikro mıhlama işleri.' },
         { id: 'tas', ad: 'Taş', sembol: '✦', aciklama: 'Pırlanta ve değerli taş tedariki.' },
-        { id: 'tamir', ad: 'Tamir', sembol: '⊕', aciklama: 'Bakım, ölçü ve tamir hizmetleri.' },
         { id: 'malzeme-tedarik', ad: 'Malzeme Tedarik', sembol: '▣', aciklama: 'Takı ekipmanları, makineler, sarf malzemeleri, el aletleri ve yedek parçalar.', ozelSayfa: 'malzeme' }
     ],
 
