@@ -14,6 +14,8 @@
     var readyPromise = null;
     var lastAuthEvent = null;
     var pendingAuthIntent = null;
+    /* Geçersiz / süresi dolmuş şifre sıfırlama bağlantısı için işaret ('recovery' ya da null) */
+    var linkHatasiTuru = null;
 
     var MSG_DOGRULAMA = 'Doğrulama e-postası gönderildi.';
     var MSG_DOGRULAMA_DETAY =
@@ -23,7 +25,8 @@
     var MSG_SIFRE_GUNCELLENDI = 'Parolanız başarıyla güncellendi.';
     var MSG_SIFRE_KAYDEDILDI = 'Yeni şifreniz kaydedildi.';
     var MSG_GIRIS_OK = 'Hoş geldiniz.';
-    var MSG_AYNI_SIFRE = 'Yeni şifreniz mevcut şifrenizle aynı olamaz.';
+    var MSG_AYNI_SIFRE = 'Yeni şifre eskisinden farklı olmalı.';
+    var MSG_BAGLANTI_GECERSIZ = 'Bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir şifre sıfırlama bağlantısı isteyin.';
 
     var authStateSubscribed = false;
     var urlCallbackDone = false;
@@ -87,6 +90,13 @@
         return AurixSupabase.getClient();
     }
 
+    /** Uygulama için: son bağlantı hatası şifre sıfırlamaysa 'recovery' döner, sonra sıfırlanır. */
+    function consumeLinkError() {
+        var t = linkHatasiTuru;
+        linkHatasiTuru = null;
+        return t;
+    }
+
     function turkceAuthHata(err) {
         if (!err) return 'İşlem başarısız.';
         if (typeof err === 'string') {
@@ -108,6 +118,10 @@
         }
         if (/same_password|New password should be different|different from the old password/i.test(ham)) {
             return MSG_AYNI_SIFRE;
+        }
+        /* Oturum yok (bağlantı kullanılmadı / süresi dolmuş): updateUser "Auth session missing" döner */
+        if (/Auth session missing|AuthSessionMissing|session_not_found/i.test(ham)) {
+            return MSG_BAGLANTI_GECERSIZ;
         }
         if (/Password should be at least|password.*at least 8/i.test(ham)) {
             return 'Şifreniz en az 8 karakter olmalıdır.';
@@ -415,6 +429,10 @@
 
         if (errDesc) {
             urlCallbackDone = true;
+            if ((params.get('auth') || hash.get('auth') || '').toLowerCase() === 'recovery' ||
+                (params.get('type') || hash.get('type') || '').toLowerCase() === 'recovery') {
+                linkHatasiTuru = 'recovery';
+            }
             try { console.error('auth callback', errDesc); } catch (e) { /* ignore */ }
             cleanAuthUrl();
             return Promise.resolve(null);
@@ -493,6 +511,7 @@
                 if (vr.error) {
                     try { console.error('verifyOtp', vr.error); } catch (e) { /* ignore */ }
                     urlCallbackDone = true;
+                    if (otpType === 'recovery') linkHatasiTuru = 'recovery';
                     cleanAuthUrl();
                     return null;
                 }
@@ -503,6 +522,7 @@
             }).catch(function (err) {
                 try { console.error('verifyOtp', err); } catch (e) { /* ignore */ }
                 urlCallbackDone = true;
+                if (otpType === 'recovery') linkHatasiTuru = 'recovery';
                 cleanAuthUrl();
                 return null;
             });
@@ -941,6 +961,7 @@
         sifreGecerliMi: sifreGecerliMi,
         sifreGecersizMesaji: sifreGecersizMesaji,
         turkceAuthHata: turkceAuthHata,
+        consumeLinkError: consumeLinkError,
         MSG: {
             DOGRULAMA: MSG_DOGRULAMA,
             DOGRULAMA_DETAY: MSG_DOGRULAMA_DETAY,

@@ -3907,6 +3907,32 @@
         modalAc('girisModal');
     }
 
+    /* Geçersiz / süresi dolmuş şifre sıfırlama bağlantısı (oturum yok): şifre formu yerine
+       yeni bağlantı isteme formunu ve açıklamayı göster. */
+    function sifreBaglantiGecersizGoster() {
+        sifreYenilemeBekliyor = false;
+        emailDogrulamaBekleyenGizle();
+        var sekmeler = document.querySelector('.uyelik-sekmeler');
+        var panelGiris = $('uyelikPanelGiris');
+        var panelKayit = $('uyelikPanelKayit');
+        var girisForm = $('girisForm');
+        var sifreSifirlaForm = $('sifreSifirlaForm');
+        var sifreYenileForm = $('sifreYenileForm');
+        if (sekmeler) sekmeler.hidden = true;
+        if (panelGiris) panelGiris.hidden = false;
+        if (panelKayit) panelKayit.hidden = true;
+        if (girisForm) girisForm.hidden = true;
+        if (sifreYenileForm) sifreYenileForm.hidden = true;
+        if ($('sifreYenileBasari')) $('sifreYenileBasari').hidden = true;
+        if ($('sifreSifirlaBasari')) $('sifreSifirlaBasari').hidden = true;
+        if (sifreSifirlaForm) {
+            sifreSifirlaForm.hidden = false;
+            authFormHata(sifreSifirlaForm, 'Bağlantı geçersiz veya süresi dolmuş. Lütfen yeni bir şifre sıfırlama bağlantısı isteyin.');
+        }
+        girisModalGirisMetinGoster(false);
+        modalAc('girisModal');
+    }
+
     function paneleYonlendir() {
         renderNavAuth();
         if (window.PanelUI && typeof PanelUI.renderUserPanel === 'function') {
@@ -5005,6 +5031,11 @@
         }
 
         function authIntentIsle(user) {
+            if (!user && window.AuthService && typeof AuthService.consumeLinkError === 'function' &&
+                AuthService.consumeLinkError() === 'recovery') {
+                sifreBaglantiGecersizGoster();
+                return;
+            }
             var intent = (window.AuthService && typeof AuthService.consumeAuthIntent === 'function')
                 ? AuthService.consumeAuthIntent()
                 : null;
@@ -5159,15 +5190,16 @@
         });
 
         document.querySelectorAll('[data-yakinda]').forEach(function (el) {
+            /* Not: bu işaretli öğe şu an sayfada yok (GECE-3 analizi); yine de metinler nötr tutuldu */
             el.addEventListener('click', function (e) {
                 e.preventDefault();
                 var tip = el.getAttribute('data-yakinda');
                 if (tip === 'mobil') {
-                    toast('Mobil uygulama yakında. Şimdilik web sürümünü kullanabilirsiniz.', 'info');
+                    toast('Aurix şu an web üzerinden kullanılmaktadır.', 'info');
                 } else if (tip === 'sosyal') {
-                    toast('Sosyal medya hesapları yakında paylaşılacak.', 'info');
+                    toast('Bu bağlantı şu an aktif değil.', 'info');
                 } else {
-                    toast('Bu özellik yakında aktif olacak.', 'info');
+                    toast('Bu bağlantı şu an aktif değil.', 'info');
                 }
             });
         });

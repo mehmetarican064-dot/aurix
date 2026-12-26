@@ -618,18 +618,8 @@
                     data: d
                 };
             }
-            /* RPC yoksa eski minimal insert (geriye uyum) */
-            var satir = {
-                baslik: veri.baslik,
-                aciklama: isTalebiAciklamaBirleştir(veri),
-                kategori: veri.kategori || veri.kategoriId || null,
-                sehir: veri.sehir,
-                durum: 'Acik'
-            };
-            return sb.from('is_talepleri').insert([satir]).select('id').then(function (ins) {
-                if (ins.error) return { ok: false, error: hataMesaji(ins.error) };
-                return { ok: true, id: ins.data && ins.data[0] ? ins.data[0].id : null };
-            });
+            /* Doğrudan INSERT yedeği kaldırıldı (GECE-3): durum 'Acik' DB CHECK'inde yok, çağıran da yok */
+            return { ok: false, error: hataMesaji(res.error) };
         }).catch(function (err) {
             return { ok: false, error: hataMesaji(err) };
         });
@@ -798,7 +788,7 @@
                     .eq('durum', 'onaylandi')
             ),
             seedFiltreUygula(
-                sb.from('is_talepleri').select('id', { count: 'exact', head: true }).eq('durum', 'Acik')
+                sb.from('is_talepleri').select('id', { count: 'exact', head: true }).in('durum', ['teklif_bekliyor', 'Acik'])
             )
         ]).then(function (sonuclar) {
             var firmaRes = sonuclar[0];
