@@ -2866,9 +2866,9 @@
         }).join('');
 
         var firmaBasvuruKat = $('firmaBasvuruKategori');
-        if (firmaBasvuruKat) firmaBasvuruKat.innerHTML = opts;
+        if (firmaBasvuruKat) firmaBasvuruKat.innerHTML = '<option value="" selected>Seçin</option>' + opts;
         var firmaBasvuruSehir = $('firmaBasvuruSehir');
-        if (firmaBasvuruSehir) firmaBasvuruSehir.innerHTML = sehirOpts;
+        if (firmaBasvuruSehir) firmaBasvuruSehir.innerHTML = '<option value="" selected>Seçin</option>' + sehirOpts;
 
         var firmaProfilKat = $('firmaProfilKategori');
         if (firmaProfilKat) firmaProfilKat.innerHTML = opts;
@@ -4663,8 +4663,12 @@
             toast('Yetkili ad soyad en az 2 karakter olmalı.', 'error');
             return;
         }
-        if (!kategoriId || !sehir) {
-            toast('Şehir ve hizmet kategorisi seçin.', 'error');
+        if (!sehir) {
+            toast('Lütfen şehir seçin.', 'error');
+            return;
+        }
+        if (!kategoriId) {
+            toast('Lütfen hizmet kategorisi seçin.', 'error');
             return;
         }
         if (!vergiNo || (vergiNo.length !== 10 && vergiNo.length !== 11)) {
