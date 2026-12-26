@@ -2332,7 +2332,7 @@
 
     function renderFirmaBolumleri() {
         if (!AURIX_DATA.FIRMA_BOLUMLERI) return;
-        AURIX_DATA.FIRMA_BOLUMLERI.forEach(function (bolum) {
+        AURIX_DATA.FIRMA_BOLUMLERI.forEach(function (bolum, bolumSira) {
             var el = $(bolum.gridId);
             if (!el) return;
             if (state.firmalarYukleniyor) {
@@ -2357,8 +2357,13 @@
                 }).join('')
                 : listeBosHtml({
                     baslik: 'Firmanızı kaydedin',
-                    metin: 'Atölyenizi kaydedin; başvurunuz onaylandıktan sonra firmanız burada görünür.'
+                    metin: 'Atölyenizi kaydedin; başvurunuz onaylandıktan sonra firmanız burada görünür.',
+                    /* Tek düğme: yalnız ilk bölümde ve hiç onaylı firma yokken */
+                    ctaId: (bolumSira === 0 && !onayliFirmalar().length) ? 'firmaBosCta_' + bolum.gridId : '',
+                    ctaLabel: 'Firmanı Kaydet'
                 });
+            var firmaBosBtn = $('firmaBosCta_' + bolum.gridId);
+            if (firmaBosBtn) firmaBosBtn.addEventListener('click', firmaBasvuruModalAc);
             baglaKartEventleri(el);
         });
     }
@@ -2487,8 +2492,12 @@
             if (!onayliFirmalar().length) {
                 el.innerHTML = listeBosHtml({
                     baslik: 'Firmanızı kaydedin',
-                    metin: 'Atölyenizi kaydedin; başvurunuz onaylandıktan sonra firmanız burada görünür.'
+                    metin: 'Atölyenizi kaydedin; başvurunuz onaylandıktan sonra firmanız burada görünür.',
+                    ctaId: 'firmaBosCtaVitrin',
+                    ctaLabel: 'Firmanı Kaydet'
                 });
+                var firmaBosVitrinBtn = $('firmaBosCtaVitrin');
+                if (firmaBosVitrinBtn) firmaBosVitrinBtn.addEventListener('click', firmaBasvuruModalAc);
             } else {
                 el.innerHTML = listeBosHtml({
                     baslik: 'Sonuç bulunamadı',
