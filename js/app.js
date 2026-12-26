@@ -2356,8 +2356,8 @@
                     });
                 }).join('')
                 : listeBosHtml({
-                    baslik: 'Henüz yayında firma yok',
-                    metin: 'Yayındaki firmalar burada listelenir.'
+                    baslik: 'Firmanızı kaydedin',
+                    metin: 'Atölyenizi kaydedin; başvurunuz onaylandıktan sonra firmanız burada görünür.'
                 });
             baglaKartEventleri(el);
         });
@@ -2486,8 +2486,8 @@
         if (!sayfaList.length) {
             if (!onayliFirmalar().length) {
                 el.innerHTML = listeBosHtml({
-                    baslik: 'Henüz yayında firma yok',
-                    metin: 'Yayındaki firmalar burada listelenir.'
+                    baslik: 'Firmanızı kaydedin',
+                    metin: 'Atölyenizi kaydedin; başvurunuz onaylandıktan sonra firmanız burada görünür.'
                 });
             } else {
                 el.innerHTML = listeBosHtml({
@@ -2631,8 +2631,8 @@
                 });
             } else {
                 el.innerHTML = listeBosHtml({
-                    baslik: 'Henüz açık iş talebi yok',
-                    metin: 'İlk talebi oluşturarak firmalardan teklif almaya başlayabilirsiniz.',
+                    baslik: 'Henüz yayında iş talebi yok',
+                    metin: 'İlk talebi siz oluşturun.',
                     ctaId: 'isTalepBosCta',
                     ctaLabel: 'İş Talebi Oluştur'
                 });
