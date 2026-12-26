@@ -3,3 +3,4 @@ js/config.local.js
 .env.local
 .DS_Store
 Thumbs.db
+dist/
