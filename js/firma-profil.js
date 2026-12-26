@@ -4,7 +4,16 @@
 (function (global) {
     'use strict';
 
+    /* Sadeleştirilmiş liste (hizmet kategorileriyle çakışmasın). id'ler firma-dogrulama.js'deki
+       belge grubu eşlemesiyle uyumlu: "sahis" → şahıs/esnaf belgeleri, "sirket" → şirket belgeleri. */
     var FIRMA_TURLERI = [
+        { id: 'sahis-esnaf', ad: 'Şahıs / Esnaf' },
+        { id: 'sirket', ad: 'Şirket' },
+        { id: 'diger', ad: 'Diğer' }
+    ];
+
+    /* Eski liste: kayıtlı eski değerlerin adını göstermek için (formda seçenek olarak sunulmaz) */
+    var FIRMA_TURLERI_ESKI = [
         { id: 'kuyumcu-atolyesi', ad: 'Kuyumcu Atölyesi' },
         { id: 'cizim-cad', ad: 'Çizim / CAD Tasarım' },
         { id: 'mum-model', ad: 'Mum Model' },
@@ -15,8 +24,7 @@
         { id: 'zincir-uretimi', ad: 'Zincir Üretimi' },
         { id: 'tas-tedarikci', ad: 'Taş Tedarikçisi' },
         { id: 'malzeme-tedarikci', ad: 'Malzeme Tedarikçisi' },
-        { id: 'makine-ekipman', ad: 'Makine ve Ekipman Tedarikçisi' },
-        { id: 'diger', ad: 'Diğer' }
+        { id: 'makine-ekipman', ad: 'Makine ve Ekipman Tedarikçisi' }
     ];
 
     if (global.AURIX_DATA) {
@@ -40,7 +48,7 @@
 
     function firmaTuruAd(id) {
         if (!id) return '';
-        var list = FIRMA_TURLERI;
+        var list = FIRMA_TURLERI.concat(FIRMA_TURLERI_ESKI);
         for (var i = 0; i < list.length; i++) {
             if (list[i].id === id || list[i].ad === id) return list[i].ad;
         }

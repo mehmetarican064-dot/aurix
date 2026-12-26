@@ -657,6 +657,12 @@
                 var sel = (f.firma_turu === t.id || f.firma_turu === t.ad) ? ' selected' : '';
                 return '<option value="' + esc(t.id) + '"' + sel + '>' + esc(t.ad) + '</option>';
             }).join('');
+            /* Eski listeden kayıtlı tür kaybolmasın: "(eski)" seçeneği olarak seçili gelir */
+            var mevcutTur = String(f.firma_turu || '').trim();
+            if (mevcutTur && !(FP.FIRMA_TURLERI || []).some(function (t) { return t.id === mevcutTur || t.ad === mevcutTur; })) {
+                var eskiAd = typeof FP.firmaTuruAd === 'function' ? FP.firmaTuruAd(mevcutTur) : mevcutTur;
+                firmaTurOpts += '<option value="' + esc(mevcutTur) + '" selected>' + esc(eskiAd) + ' (eski)</option>';
+            }
             var yayinBtnMetin = durumEtiket === 'onaylandi'
                 ? 'Güncelle'
                 : (durumEtiket === 'reddedildi' ? 'Yeniden Gönder' : 'Yayına Gönder');
