@@ -91,9 +91,39 @@
 
     var URUN_TURLERI = [
         { slug: 'yuzuk', ad: 'Yüzük' }, { slug: 'kolye', ad: 'Kolye' }, { slug: 'kupe', ad: 'Küpe' },
-        { slug: 'bileklik', ad: 'Bileklik' }, { slug: 'zincir', ad: 'Zincir' }, { slug: 'alyans', ad: 'Alyans' },
+        { slug: 'bileklik', ad: 'Bilezik / Bileklik', dbAd: 'Bileklik' }, { slug: 'kunye', ad: 'Künye' },
+        { slug: 'zincir', ad: 'Zincir' }, { slug: 'alyans', ad: 'Alyans' },
         { slug: 'bros', ad: 'Broş' }, { slug: 'set', ad: 'Set' }, { slug: 'aksesuar', ad: 'Aksesuar / Parça' }, { slug: 'diger', ad: 'Diğer' }
     ];
+
+    /* Üretim kategorisi seçilince Ürün türü otomatik dolar (yalnız arayüz) */
+    var URUN_OTOMATIK = {
+        'yuzuk-uretimi': 'yuzuk',
+        'alyans-uretimi': 'alyans',
+        'kupe-uretimi': 'kupe',
+        'kolye-ucu-uretimi': 'kolye',
+        'bilezik-uretimi': 'bileklik',
+        'zincir-uretimi': 'zincir',
+        'kunye-uretimi': 'kunye'
+    };
+
+    /* Sunucuya giden ürün türü metni: dbAd varsa o (bileklik → "Bileklik"), yoksa görünen ad */
+    function urunDbAd(slug) {
+        for (var i = 0; i < URUN_TURLERI.length; i++) {
+            if (URUN_TURLERI[i].slug === slug) return URUN_TURLERI[i].dbAd || URUN_TURLERI[i].ad;
+        }
+        return slug;
+    }
+
+    /* Kayıtlı değer (slug veya sunucudan gelen etiket) → form seçeneği slug'ı; bilinmiyorsa boş */
+    function urunFormDegeri(v) {
+        if (!v) return '';
+        for (var i = 0; i < URUN_TURLERI.length; i++) {
+            var u = URUN_TURLERI[i];
+            if (u.slug === v || u.ad === v || u.dbAd === v) return u.slug;
+        }
+        return '';
+    }
 
     /* dbAd: sunucuya giden metin (eskiden de "Gümüş" gidiyordu); ad: ekranda görünen */
     var MALZEMELER = [
@@ -187,6 +217,8 @@
         draftTimer: null,
         bound: false,
         hizliUyguluyor: false,
+        urunOtomatik: false,
+        urunAtaniyor: false,
         hizliOneri: '',
         onAuthRequired: null
     };
@@ -492,6 +524,26 @@
         return h;
     }
 
+    function urunIpucuGoster(goster) {
+        var el = document.getElementById('itUrunIpucu');
+        if (el) el.hidden = !goster;
+    }
+
+    /* Üretim kategorisi değişince ürün türünü doldur; elle seçilmiş değeri ezme */
+    function urunOtomatikDoldur(kategori) {
+        var hedef = URUN_OTOMATIK[kategori];
+        if (!hedef) { urunIpucuGoster(false); return; }
+        var sel = document.getElementById('itUrun');
+        if (!sel) return;
+        if (sel.value !== '' && !state.urunOtomatik) { urunIpucuGoster(false); return; }
+        state.urunAtaniyor = true;
+        sel.value = hedef;
+        sel.dispatchEvent(new Event('change', { bubbles: true }));
+        state.urunAtaniyor = false;
+        state.urunOtomatik = true;
+        urunIpucuGoster(true);
+    }
+
     function hizliVurguTemizle() {
         document.querySelectorAll('.it-hizli__btn').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
     }
@@ -519,6 +571,7 @@
             }
         }
         state.hizliUyguluyor = false;
+        if (it.urun) { state.urunOtomatik = true; urunIpucuGoster(false); }
         hizliVurguTemizle();
         var btn = document.querySelector('.it-hizli__btn[data-it-hizli="' + idx + '"]');
         if (btn) btn.setAttribute('aria-pressed', 'true');
@@ -606,6 +659,7 @@
         h += '<div class="it-hata" data-it-error="kategori" hidden></div></div>';
         h += '<div><label class="form-label" for="itUrun">Ürün türü *</label>';
         h += '<select class="form-select" id="itUrun" data-it-field="urun_turu">' + optionsHtml(URUN_TURLERI, '', true) + '</select>';
+        h += '<p class="it-yardim" id="itUrunIpucu" aria-live="polite" hidden>Kategoriye göre seçildi, isterseniz değiştirebilirsiniz.</p>';
         h += '<div class="it-hata" data-it-error="urun_turu" hidden></div></div></div>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div><label class="form-label" for="itAdet">Adet / kapsam</label>';
@@ -997,6 +1051,7 @@
             if (!merged.teslim_sekli) merged.teslim_sekli = 'gorusulecek';
         }
         merged.malzeme = malzemeFormDegeri(merged.malzeme);
+        merged.urun_turu = urunFormDegeri(merged.urun_turu);
         state.formData = merged;
         Object.keys(state.formData).forEach(function (k) {
             writeField(k, state.formData[k]);
@@ -1265,7 +1320,7 @@
             baslik: String(data.baslik || '').trim(),
             kategori: kategoriAd(data.kategori) || data.kategori,
             kategori_slug: data.kategori || null,
-            urun_turu: labelFor(URUN_TURLERI, data.urun_turu) || data.urun_turu,
+            urun_turu: urunDbAd(data.urun_turu) || data.urun_turu,
             adet: data.adet || null,
             aciklama: String(data.aciklama || '').trim(),
             teknik_bilgiler: String(data.teknik_bilgiler || '').trim() || null,
@@ -1817,6 +1872,9 @@
         state.localFiles = [];
         cancelAutosaveTimer();
         state.hizliOneri = '';
+        state.urunOtomatik = false;
+        state.urunAtaniyor = false;
+        urunIpucuGoster(false);
         hizliVurguTemizle();
         state.stepIndex = 0;
         state.dirty = false;
@@ -1876,6 +1934,11 @@
                 }
             }
             if (!state.hizliUyguluyor && (t.id === 'itKategori' || t.id === 'itUrun')) hizliVurguTemizle();
+            if (t.id === 'itKategori' && !state.hizliUyguluyor) urunOtomatikDoldur(t.value);
+            if (t.id === 'itUrun' && !state.urunAtaniyor && !state.hizliUyguluyor) {
+                state.urunOtomatik = false;
+                urunIpucuGoster(false);
+            }
             if (t.getAttribute('data-it-field')) {
                 clearFieldError(t.getAttribute('data-it-field'));
                 updateBudgetVisibility();
