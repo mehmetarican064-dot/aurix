@@ -63,7 +63,6 @@
             Aurix.toast(msg, tip || 'info');
             return;
         }
-        try { console.log('[mesaj]', tip, msg); } catch (e) { /* ignore */ }
     }
 
     function getSb() {
@@ -212,7 +211,7 @@
             contentType: file.type || 'application/octet-stream'
         }).then(function (res) {
             if (res.error) {
-                return { ok: false, error: res.error.message || 'Dosya yüklenemedi.' };
+                return { ok: false, error: 'Dosya yüklenemedi. Lütfen tekrar deneyin.' };
             }
             return { ok: true, path: path };
         }).catch(function (e) {

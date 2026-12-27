@@ -38,7 +38,6 @@
             Aurix.toast(msg, tip || 'info');
             return;
         }
-        try { console.log('[deg-sik]', tip, msg); } catch (e) { /* ignore */ }
     }
 
     function modalAc(id) {
