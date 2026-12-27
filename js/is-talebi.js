@@ -905,7 +905,8 @@
         }
 
         var aciklama = String(d.aciklama || '').trim();
-        if (aciklama.length < 40) fail('aciklama', 'Açıklama en az 40 karakter olmalı.', 'ozet');
+        if (aciklama.length === 0) fail('aciklama', 'Açıklama boş bırakılamaz.', 'ozet');
+        else if (aciklama.length < 10) fail('aciklama', 'Açıklama en az 10 karakter olmalı.', 'ozet');
         else if (aciklama.length > 2000) fail('aciklama', 'Açıklama en fazla 2000 karakter olabilir.', 'ozet');
 
         var teknik = String(d.teknik_bilgiler || '');
