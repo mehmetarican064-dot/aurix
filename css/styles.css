@@ -9354,12 +9354,6 @@ a.iletisim-kurumsal__deger:hover {
         padding: 0;
     }
 
-    /* Yasal: sadece Gizlilik + KVKK */
-    .footer--wireframe .footer__kolon:nth-child(4) .footer__nav a:nth-child(1),
-    .footer--wireframe .footer__kolon:nth-child(4) .footer__nav a:nth-child(2) {
-        display: none;
-    }
-
     /* Mobil uygulama rozetleri */
     .footer__kolon--mobil {
         width: 100%;
@@ -9997,10 +9991,6 @@ a.iletisim-kurumsal__deger:hover {
         max-height: none;
     }
 
-    .footer--wireframe .footer__kolon:nth-child(3) {
-        display: none;
-    }
-
     .footer--wireframe .footer__kolon:nth-child(2) .footer__baslik,
     .footer--wireframe .footer__kolon:nth-child(4) .footer__baslik,
     .footer--wireframe .footer__kolon:nth-child(6) .footer__baslik,
@@ -10021,11 +10011,6 @@ a.iletisim-kurumsal__deger:hover {
         overflow-x: auto;
         max-height: 36px;
         width: 100%;
-    }
-
-    .footer--wireframe .footer__kolon:nth-child(4) .footer__nav a:nth-child(1),
-    .footer--wireframe .footer__kolon:nth-child(4) .footer__nav a:nth-child(2) {
-        display: none;
     }
 
     .footer--wireframe .footer__kolon:nth-child(6) {
@@ -13649,4 +13634,49 @@ button.nav__link {
 
 .hero.hero--ticaret .hero--ticaret__grid:has(> .hero--ticaret__today[hidden]) .hero--ticaret__left {
     max-width: 760px;
+}
+
+/* ================================================================
+   FAZ 1.15 — Telefon footer: tüm bağlantılar görünür (Hızlı Bağlantılar,
+   Destek, Yasal). Önceki kompakt kuralların (tek satır, kaydırma) üzerine yazar.
+   ================================================================ */
+@media (max-width: 768px) {
+    .footer.footer--wireframe .footer__ust > .footer__kolon:nth-child(n+2):nth-child(-n+4) {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: none;
+        margin: 0;
+    }
+
+    .footer.footer--wireframe .footer__ust > .footer__kolon:nth-child(n+2):nth-child(-n+4) .footer__baslik {
+        display: none;
+    }
+
+    .footer.footer--wireframe .footer__ust > .footer__kolon:nth-child(n+3):nth-child(-n+4) {
+        margin-top: 4px;
+        padding-top: 4px;
+        border-top: 1px solid rgba(201, 169, 98, 0.08);
+    }
+
+    .footer.footer--wireframe .footer__ust > .footer__kolon:nth-child(n+2):nth-child(-n+4) .footer__nav {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 0 14px;
+        max-height: none;
+        overflow: visible;
+        padding: 0;
+        width: 100%;
+    }
+
+    .footer.footer--wireframe .footer__ust > .footer__kolon:nth-child(n+2):nth-child(-n+4) .footer__nav > a {
+        font-size: 11px;
+        line-height: 1.2;
+        padding: 9px 2px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
 }
