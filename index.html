@@ -712,7 +712,7 @@
                     </details>
                     <details class="icerik-sss__madde">
                         <summary>Platform ücretli mi?</summary>
-                        <p>Güncel ücret ve komisyon bilgileri için <a href="#komisyon" data-nav="komisyon">Komisyon Politikası</a> sayfasını inceleyebilirsiniz.</p>
+                        <p>Şu an platform kullanımı için ücret alınmamaktadır. İleride getirilecek ücretler önceden duyurulur.</p>
                     </details>
                     <details class="icerik-sss__madde">
                         <summary>Firma bilgilerim ne kadar güvenli?</summary>
@@ -741,8 +741,8 @@
                     <h2>1. Veri Sorumlusu</h2>
                     <p>İşbu aydınlatma metni, 6698 sayılı KVKK’nın 10. maddesi uyarınca, veri sorumlusu sıfatıyla AURIX B2B Kuyumculuk Platformu (“AURIX”, “Platform”) tarafından hazırlanmıştır.</p>
                     <ul>
-                        <li><strong>Veri sorumlusu unvanı:</strong> [UNVAN]</li>
-                        <li><strong>Adres:</strong> [ADRES]</li>
+                        <li><strong>Veri sorumlusu unvanı:</strong> Aurix B2B</li>
+                        <li><strong>İletişim e-postası:</strong> <a href="mailto:info@aurixb2b.com">info@aurixb2b.com</a></li>
                         <li><strong>Başvuru e-postası:</strong> <a href="mailto:info@aurixb2b.com">info@aurixb2b.com</a></li>
                     </ul>
 
@@ -848,7 +848,7 @@
                     </ul>
 
                     <h2>5. Ücretler ve Komisyon</h2>
-                    <p>Platform ücretleri, komisyon oranları ve istisnalar <a href="#komisyon" data-nav="komisyon">Komisyon Politikası</a> sayfasında duyurulur.</p>
+                    <p>Şu an platform kullanımı için ücret alınmamaktadır. İleride getirilecek ücretler önceden duyurulur.</p>
 
                     <h2>6. Sorumluluk Sınırı</h2>
                     <p>AURIX, kullanıcılar arasındaki anlaşmazlıklardan, ürün / hizmet kalitesinden veya üçüncü taraf altyapı kesintilerinden doğan dolaylı zararlardan, yürürlükteki mevzuatın izin verdiği ölçüde sorumlu tutulamaz. Platform “olduğu gibi” sunulur; kesintisiz veya hatasız hizmet garantisi verilmez.</p>
@@ -900,7 +900,8 @@
         </section>
     </div>
 
-    <div class="sayfa" data-sayfa="komisyon">
+    <!-- geçici gizli: sahibi kararı, avukat metni gelince geri açılacak -->
+    <div class="sayfa" data-sayfa="komisyon" hidden data-gecici-gizli>
         <section class="bolum bolum--icerik">
             <div class="kapsayici icerik-sayfa">
                 <p class="icerik-sayfa__rozet">Politika</p>
@@ -983,15 +984,14 @@
                     <a href="#acik-is-talepleri" data-scroll="acik-is-talepleri">İş Talepleri</a>
                     <a href="#firmalar" data-nav="firmalar">Firmalar</a>
                     <a href="#malzeme" data-nav="malzeme">Malzeme Pazarı</a>
+                    <a href="#firma-basvuru" data-nav="firma-basvuru">Firma Hesabı Oluştur</a>
                     <a href="#piyasa" data-nav="piyasa" data-piyasa-ui hidden>Piyasa</a>
                 </nav>
             </div>
             <div class="footer__kolon">
                 <h4 class="footer__baslik">Destek</h4>
                 <nav class="footer__nav">
-                    <a href="#firma-basvuru" data-nav="firma-basvuru">Firma Hesabı Oluştur</a>
                     <a href="#hakkimizda" data-nav="hakkimizda">Hakkımızda</a>
-                    <a href="#yardim" data-nav="yardim">Yardım Merkezi</a>
                     <a href="#sss" data-nav="sss">SSS</a>
                     <a href="#iletisim" data-nav="iletisim">İletişim</a>
                 </nav>
@@ -999,7 +999,6 @@
             <div class="footer__kolon">
                 <h4 class="footer__baslik">Yasal</h4>
                 <nav class="footer__nav">
-                    <a href="#komisyon" data-nav="komisyon">Komisyon Politikası</a>
                     <a href="#kullanim-sartlari" data-nav="kullanim-sartlari">Kullanım Koşulları</a>
                     <a href="#gizlilik" data-nav="gizlilik">Gizlilik Politikası</a>
                     <a href="#cerez" data-nav="cerez">Çerez Politikası</a>
@@ -1019,15 +1018,6 @@
         <div class="footer__alt">
             <div class="kapsayici footer__alt-inner">
                 <p class="footer__not">© 2026 AURIX</p>
-                <div class="footer__alt-orta">
-                    <a href="#kvkk" data-nav="kvkk">KVKK</a>
-                    <span aria-hidden="true">·</span>
-                    <a href="#gizlilik" data-nav="gizlilik">Gizlilik</a>
-                    <span aria-hidden="true">·</span>
-                    <a href="#cerez" data-nav="cerez">Çerez</a>
-                    <span aria-hidden="true">·</span>
-                    <a href="#iletisim" data-nav="iletisim">İletişim</a>
-                </div>
             </div>
         </div>
     </footer>
@@ -1518,7 +1508,7 @@
     <script src="js/market-service.js?v=25" defer></script>
     <script src="js/admin-service.js?v=42" defer></script>
     <script src="js/admin.js?v=42" defer></script>
-    <script src="js/app.js?v=66" defer></script>
+    <script src="js/app.js?v=67" defer></script>
     <script src="js/hero-piyasa.js?v=4" defer></script>
 </body>
 </html>

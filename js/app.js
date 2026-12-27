@@ -4446,6 +4446,9 @@
 
     function sayfaGoster(id, opts) {
         if (id === 'piyasa' && !piyasaAktifMi()) id = 'ana-sayfa';
+        /* Geçici gizli sayfalar (index.html'de data-gecici-gizli): ana sayfaya yönlendir */
+        var geciciGizliSayfa = document.querySelector('[data-sayfa="' + id + '"][data-gecici-gizli]');
+        if (geciciGizliSayfa) id = 'ana-sayfa';
         if (id === 'giris' || id === 'kayit') {
             navMenuKapat();
             uyelikModalAc(id === 'giris' ? 'giris' : 'kayit');
