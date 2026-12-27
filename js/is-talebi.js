@@ -666,6 +666,8 @@
         var bar = document.getElementById('itAksiyonBar');
         if (!wizard) return;
         if (state.mode === 'basari') {
+            cancelAutosaveTimer();
+            setTaslakDurum('');
             wizard.classList.add('it-wizard--basari');
             wizard.querySelectorAll('.it-bolum').forEach(function (el) { el.hidden = true; });
             if (basari) basari.hidden = false;
@@ -977,6 +979,13 @@
         lsSet(LS_DRAFTS, list);
     }
 
+    function cancelAutosaveTimer() {
+        if (state.draftTimer) {
+            clearTimeout(state.draftTimer);
+            state.draftTimer = null;
+        }
+    }
+
     function setTaslakDurum(msg) {
         var el = document.getElementById('itTaslakDurum');
         if (el) el.textContent = msg || '';
@@ -986,6 +995,8 @@
         state.dirty = true;
         if (state.draftTimer) clearTimeout(state.draftTimer);
         state.draftTimer = setTimeout(function () {
+            state.draftTimer = null;
+            if (state.mode === 'basari') return;
             var data = collectForm();
             lsSet(LS_AUTOSAVE, { updatedAt: new Date().toISOString(), data: data, istemciAnahtar: state.istemciAnahtar });
             upsertDraftList(data);
@@ -1061,6 +1072,15 @@
         scheduleAutosave();
     }
 
+    /* Ekranda görünen konum metni; DB'ye giden değerler payloadFromForm'da aynen kalır */
+    function konumMetni(sehir, ilce) {
+        var ilceAd = ilce === '__fark_etmez__' ? 'Fark etmez' : (ilce || '');
+        if (sehir === '__turkiye__' || sehir === 'Türkiye geneli') {
+            return 'Türkiye geneli / ' + (ilceAd || 'Fark etmez');
+        }
+        return [sehir, ilceAd].filter(Boolean).join(' / ');
+    }
+
     function renderPreviewCard() {
         var d = collectForm();
         var el = document.getElementById('itOnizlemeKart');
@@ -1077,7 +1097,7 @@
         h += '<dt>Kategori</dt><dd>' + esc(labelFor(IS_KATEGORILERI, d.kategori)) + '</dd>';
         h += '<dt>Ürün</dt><dd>' + esc(labelFor(URUN_TURLERI, d.urun_turu)) + '</dd>';
         h += '<dt>Malzeme</dt><dd>' + esc(labelFor(MALZEMELER, d.malzeme)) + '</dd>';
-        h += '<dt>Konum</dt><dd>' + esc([d.sehir, d.ilce].filter(Boolean).join(' / ') || '—') + '</dd>';
+        h += '<dt>Konum</dt><dd>' + esc(konumMetni(d.sehir, d.ilce) || '—') + '</dd>';
         h += '<dt>Teslim</dt><dd>' + esc(d.teslim_tarihi || '—') + ' · ' + esc(labelFor(TESLIM_SEKLI, d.teslim_sekli)) + '</dd>';
         h += '<dt>Aciliyet</dt><dd>' + esc(labelFor(ACILIYET, d.aciliyet)) + '</dd>';
         h += '<dt>Bütçe</dt><dd>' + esc(butce) + '</dd>';
@@ -1570,14 +1590,14 @@
             h += '<div class="it-detay__metrikler">';
             h += '<span class="it-badge">' + esc(labelFor(IS_KATEGORILERI, t.kategori) || t.kategori || '—') + '</span>';
             h += '<span class="' + badgeCls + '">' + esc(labelFor(ACILIYET, t.aciliyet) || t.aciliyet || '—') + '</span>';
-            h += '<span class="it-badge">' + esc([t.sehir, t.ilce].filter(Boolean).join(' / ') || '—') + '</span>';
+            h += '<span class="it-badge">' + esc(konumMetni(t.sehir, t.ilce) || '—') + '</span>';
             if (t._kaynak === 'demo') h += '<span class="it-badge">Demo</span>';
             h += '</div></div>';
             h += '<div class="it-detay__govde">' + esc(t.aciklama || '') + '</div>';
             h += '<dl class="it-onizleme-kart" style="margin-top:14px">';
             h += '<dt>Ürün</dt><dd>' + esc(labelFor(URUN_TURLERI, t.urun_turu) || t.urun_turu || '—') + '</dd>';
             h += '<dt>Teslim</dt><dd>' + esc(t.teslim_tarihi || '—') + '</dd>';
-            h += '<dt>Durum</dt><dd>' + esc(t.durum || '—') + '</dd></dl>';
+            h += '<dt>Durum</dt><dd>' + esc(TALEP_DURUM_ETIKET[t.durum] || t.durum || '—') + '</dd></dl>';
             h += '<div class="it-detay__aksiyon">';
             if (t.sahip_mi) {
                 h += buildOwnerActionsHtml(t);
@@ -1665,6 +1685,7 @@
             }
         });
         state.localFiles = [];
+        cancelAutosaveTimer();
         state.stepIndex = 0;
         state.dirty = false;
         state.publishing = false;
@@ -1838,7 +1859,8 @@
         var restore = opts.restore || null;
         if (!restore) {
             var auto = lsGet(LS_AUTOSAVE, null);
-            if (auto && auto.data && opts.useAutosave !== false) {
+            /* Yeni talep BOŞ açılır; eski otomatik kayıt yalnız açıkça istenirse geri yüklenir (FAZ 1.18) */
+            if (auto && auto.data && opts.useAutosave === true) {
                 restore = { data: auto.data, istemciAnahtar: auto.istemciAnahtar };
             }
         }
