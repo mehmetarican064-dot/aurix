@@ -2585,11 +2585,27 @@
         wrap.hidden = false;
         if (katSel && !katSel.getAttribute('data-filled')) {
             var kats = (window.AurixIsTalebi && AurixIsTalebi.IS_KATEGORILERI) || [];
-            kats.forEach(function (k) {
+            var katGruplar = (window.AurixIsTalebi && AurixIsTalebi.IS_KATEGORI_GRUPLARI) || [];
+            var katEkle = function (kap, k) {
                 var opt = document.createElement('option');
                 opt.value = k.ad;
                 opt.textContent = k.ad;
-                katSel.appendChild(opt);
+                kap.appendChild(opt);
+            };
+            var katKullanilan = {};
+            katGruplar.forEach(function (g) {
+                var og = document.createElement('optgroup');
+                og.label = g.ad;
+                g.slugs.forEach(function (slug) {
+                    kats.forEach(function (k) {
+                        if (k.slug === slug) { katEkle(og, k); katKullanilan[slug] = true; }
+                    });
+                });
+                if (og.children.length) katSel.appendChild(og);
+            });
+            /* Gruplarda olmayan kategori varsa düz olarak sona eklenir (kaybolmaz) */
+            kats.forEach(function (k) {
+                if (!katKullanilan[k.slug]) katEkle(katSel, k);
             });
             katSel.setAttribute('data-filled', '1');
         }

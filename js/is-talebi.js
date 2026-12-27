@@ -54,6 +54,26 @@
         { slug: 'lazer-kaynak', ad: 'Lazer Kaynak' }
     ];
 
+    /* Açılır listede gösterim grubu (yalnız arayüz; slug'lar IS_KATEGORILERI ile aynı) */
+    var IS_KATEGORI_GRUPLARI = [
+        { ad: 'Tasarım', slugs: ['cad-tasarim', 'mum-model', '3d-baski'] },
+        { ad: 'Kalıp ve Döküm', slugs: ['kalip', 'dokum', 'pres'] },
+        { ad: 'İşçilik ve Bitiş', slugs: ['mihlama', 'cila', 'rodaj', 'mine', 'zincir-uretimi', 'montur'] },
+        { ad: 'Tamir ve Diğer', slugs: ['tas-sokme-takma', 'tamir-revizyon', 'diger'] }
+    ];
+
+    /* 1. adım hızlı başlangıç düğmeleri */
+    var HIZLI_BASLANGIC = [
+        { ad: 'Yüzük çizdirmek', kategori: 'cad-tasarim', urun: 'yuzuk', baslik: 'Yüzük CAD tasarımı' },
+        { ad: 'Mum model', kategori: 'mum-model', baslik: 'Mum model' },
+        { ad: '3D baskı', kategori: '3d-baski', baslik: '3D baskı' },
+        { ad: 'Kalıp / döküm', kategori: 'dokum', baslik: 'Döküm' },
+        { ad: 'Taş dizdirmek', kategori: 'mihlama', baslik: 'Taş mıhlama' },
+        { ad: 'Cila / rodaj', kategori: 'cila', baslik: 'Cila / rodaj' },
+        { ad: 'Tamir', kategori: 'tamir-revizyon', baslik: 'Tamir' },
+        { ad: 'Diğer iş', kategori: 'diger', baslik: 'İş talebi' }
+    ];
+
     function kategoriAd(slug) {
         return labelFor(IS_KATEGORILERI.concat(IS_KATEGORILERI_ESKI), slug);
     }
@@ -155,6 +175,8 @@
         mode: 'form',
         draftTimer: null,
         bound: false,
+        hizliUyguluyor: false,
+        hizliOneri: '',
         onAuthRequired: null
     };
 
@@ -432,6 +454,65 @@
         };
     }
 
+    function gruplanmisKategoriOptionsHtml(selected) {
+        var h = '<option value="">Seçin</option>';
+        IS_KATEGORI_GRUPLARI.forEach(function (g) {
+            var inner = '';
+            g.slugs.forEach(function (slug) {
+                for (var i = 0; i < IS_KATEGORILERI.length; i++) {
+                    if (IS_KATEGORILERI[i].slug === slug) {
+                        inner += '<option value="' + esc(slug) + '"' + (selected === slug ? ' selected' : '') + '>' + esc(IS_KATEGORILERI[i].ad) + '</option>';
+                        break;
+                    }
+                }
+            });
+            if (inner) h += '<optgroup label="' + esc(g.ad) + '">' + inner + '</optgroup>';
+        });
+        return h;
+    }
+
+    function hizliBaslangicHtml() {
+        var h = '<div class="it-hizli"><p class="it-hizli__baslik" id="itHizliBaslik">Ne yaptırmak istiyorsun?</p>';
+        h += '<div class="it-hizli__liste" role="group" aria-labelledby="itHizliBaslik">';
+        for (var i = 0; i < HIZLI_BASLANGIC.length; i++) {
+            h += '<button type="button" class="it-hizli__btn" data-it-hizli="' + i + '" aria-pressed="false">' + esc(HIZLI_BASLANGIC[i].ad) + '</button>';
+        }
+        h += '</div></div>';
+        return h;
+    }
+
+    function hizliVurguTemizle() {
+        document.querySelectorAll('.it-hizli__btn').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+    }
+
+    function hizliBaslangicUygula(idx) {
+        var it = HIZLI_BASLANGIC[idx];
+        if (!it) return;
+        state.hizliUyguluyor = true;
+        function ayarla(selId, deger) {
+            var el = document.getElementById(selId);
+            if (!el) return;
+            el.value = deger;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        ayarla('itKategori', it.kategori);
+        if (it.urun) ayarla('itUrun', it.urun);
+        var b = document.getElementById('itBaslik');
+        if (b) {
+            var mevcut = String(b.value || '').trim();
+            /* Başlık boşsa veya önceki düğme önerisiyse öner; kullanıcı yazdıysa ASLA değiştirme */
+            if (mevcut === '' || mevcut === state.hizliOneri) {
+                b.value = it.baslik;
+                state.hizliOneri = it.baslik;
+                b.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        }
+        state.hizliUyguluyor = false;
+        hizliVurguTemizle();
+        var btn = document.querySelector('.it-hizli__btn[data-it-hizli="' + idx + '"]');
+        if (btn) btn.setAttribute('aria-pressed', 'true');
+    }
+
     function optionsHtml(list, selected, includeEmpty) {
         var h = includeEmpty ? '<option value="">Seçin</option>' : '';
         for (var i = 0; i < list.length; i++) {
@@ -504,12 +585,13 @@
         h += '<section class="it-bolum it-bolum--aktif" data-it-section="ozet">';
         h += '<h4 class="it-bolum__baslik">Ne istiyorsun?</h4>';
         h += '<p class="it-bolum__alt">Firmaların ilk bakışta anlayacağı başlık ve kategori bilgilerini girin.</p>';
+        h += hizliBaslangicHtml();
         h += '<div class="it-alan"><label class="form-label" for="itBaslik">Başlık *</label>';
         h += '<input class="form-input" id="itBaslik" data-it-field="baslik" maxlength="90" placeholder="50 adet 14 ayar yüzük için döküm hizmeti">';
         h += '<div class="it-sayac" data-it-count="baslik">0 / 90</div><div class="it-hata" data-it-error="baslik" hidden></div></div>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div><label class="form-label" for="itKategori">İş kategorisi *</label>';
-        h += '<select class="form-select" id="itKategori" data-it-field="kategori">' + optionsHtml(IS_KATEGORILERI, '', true) + '</select>';
+        h += '<select class="form-select" id="itKategori" data-it-field="kategori">' + gruplanmisKategoriOptionsHtml('') + '</select>';
         h += '<div class="it-hata" data-it-error="kategori" hidden></div></div>';
         h += '<div><label class="form-label" for="itUrun">Ürün türü *</label>';
         h += '<select class="form-select" id="itUrun" data-it-field="urun_turu">' + optionsHtml(URUN_TURLERI, '', true) + '</select>';
@@ -1723,6 +1805,8 @@
         });
         state.localFiles = [];
         cancelAutosaveTimer();
+        state.hizliOneri = '';
+        hizliVurguTemizle();
         state.stepIndex = 0;
         state.dirty = false;
         state.publishing = false;
@@ -1780,6 +1864,7 @@
                     tu.hidden = !warn;
                 }
             }
+            if (!state.hizliUyguluyor && (t.id === 'itKategori' || t.id === 'itUrun')) hizliVurguTemizle();
             if (t.getAttribute('data-it-field')) {
                 clearFieldError(t.getAttribute('data-it-field'));
                 updateBudgetVisibility();
@@ -1789,6 +1874,11 @@
         govde.addEventListener('click', function (ev) {
             var t = ev.target;
             if (!t) return;
+            var hizliBtn = t.closest('[data-it-hizli]');
+            if (hizliBtn) {
+                hizliBaslangicUygula(Number(hizliBtn.getAttribute('data-it-hizli')));
+                return;
+            }
             var stepBtn = t.closest('[data-it-step]');
             if (stepBtn) {
                 goStep(Number(stepBtn.getAttribute('data-it-step')));
@@ -1980,6 +2070,7 @@
         demoModAktifMi: demoModAktifMi,
         getDemoTalepler: getDemoTalepler,
         IS_KATEGORILERI: IS_KATEGORILERI,
+        IS_KATEGORI_GRUPLARI: IS_KATEGORI_GRUPLARI,
         enhanceListCards: enhanceListCards,
         saveDraft: saveDraft,
         publish: publish

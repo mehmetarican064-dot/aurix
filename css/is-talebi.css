@@ -1119,3 +1119,45 @@
 .it-gelismis__icerik {
   padding: 0 12px 12px;
 }
+
+/* FAZ 1.20 — hızlı başlangıç düğmeleri */
+.it-hizli {
+  margin: 0 0 14px;
+}
+
+.it-hizli__baslik {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--aurix-text);
+}
+
+.it-hizli__liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.it-hizli__btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--aurix-border);
+  background: var(--aurix-panel-solid);
+  color: var(--aurix-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color var(--aurix-transition), background var(--aurix-transition);
+}
+
+.it-hizli__btn:hover {
+  border-color: var(--aurix-border-strong);
+}
+
+.it-hizli__btn[aria-pressed="true"] {
+  border-color: var(--aurix-gold-border);
+  background: rgba(201, 169, 98, 0.12);
+  color: var(--aurix-gold-light);
+}
