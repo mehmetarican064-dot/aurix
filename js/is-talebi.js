@@ -31,34 +31,45 @@
     var MAX_FILES = 10;
     var MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 
+    /* Sıra = açılır listedeki ve filtrelerdeki sıra (gruplara göre). Mevcut slug'lar değişmedi. */
     var IS_KATEGORILERI = [
         { slug: 'cad-tasarim', ad: 'CAD Tasarım' },
         { slug: 'mum-model', ad: 'Mum Model' },
-        { slug: 'kalip', ad: 'Kalıp' },
         { slug: '3d-baski', ad: '3D Baskı' },
+        { slug: 'render-gorsel', ad: 'Render / Görsel' },
+        { slug: 'kalip', ad: 'Kalıp' },
+        { slug: 'mum-basma', ad: 'Mum Basma' },
         { slug: 'dokum', ad: 'Döküm' },
         { slug: 'pres', ad: 'Pres' },
-        { slug: 'mihlama', ad: 'Mıhlama' },
-        { slug: 'cila', ad: 'Cila' },
-        { slug: 'rodaj', ad: 'Rodaj' },
-        { slug: 'mine', ad: 'Mine' },
+        { slug: 'yuzuk-uretimi', ad: 'Yüzük Üretimi' },
+        { slug: 'alyans-uretimi', ad: 'Alyans Üretimi' },
+        { slug: 'kupe-uretimi', ad: 'Küpe Üretimi' },
+        { slug: 'kolye-ucu-uretimi', ad: 'Kolye Ucu Üretimi' },
+        { slug: 'bilezik-uretimi', ad: 'Bilezik Üretimi' },
         { slug: 'zincir-uretimi', ad: 'Zincir Üretimi' },
+        { slug: 'kunye-uretimi', ad: 'Künye Üretimi' },
+        { slug: 'mihlama', ad: 'Mıhlama' },
         { slug: 'montur', ad: 'Montür' },
+        { slug: 'rodaj', ad: 'Rodaj' },
+        { slug: 'cila', ad: 'Cila' },
+        { slug: 'kaplama', ad: 'Kaplama' },
         { slug: 'tas-sokme-takma', ad: 'Taş Sökme / Takma' },
         { slug: 'tamir-revizyon', ad: 'Tamir / Revizyon' },
         { slug: 'diger', ad: 'Diğer' }
     ];
 
-    /* Formdan kaldırıldı (FAZ 1.19); eski kayıtlarda okunur ad çözümü için saklanır */
+    /* Formdan kaldırıldı (FAZ 1.19 / 1.21); eski kayıtlarda okunur ad çözümü için saklanır */
     var IS_KATEGORILERI_ESKI = [
-        { slug: 'lazer-kaynak', ad: 'Lazer Kaynak' }
+        { slug: 'lazer-kaynak', ad: 'Lazer Kaynak' },
+        { slug: 'mine', ad: 'Mine' }
     ];
 
     /* Açılır listede gösterim grubu (yalnız arayüz; slug'lar IS_KATEGORILERI ile aynı) */
     var IS_KATEGORI_GRUPLARI = [
-        { ad: 'Tasarım', slugs: ['cad-tasarim', 'mum-model', '3d-baski'] },
-        { ad: 'Kalıp ve Döküm', slugs: ['kalip', 'dokum', 'pres'] },
-        { ad: 'İşçilik ve Bitiş', slugs: ['mihlama', 'cila', 'rodaj', 'mine', 'zincir-uretimi', 'montur'] },
+        { ad: 'Tasarım', slugs: ['cad-tasarim', 'mum-model', '3d-baski', 'render-gorsel'] },
+        { ad: 'Kalıp ve Döküm', slugs: ['kalip', 'mum-basma', 'dokum', 'pres'] },
+        { ad: 'Üretim', slugs: ['yuzuk-uretimi', 'alyans-uretimi', 'kupe-uretimi', 'kolye-ucu-uretimi', 'bilezik-uretimi', 'zincir-uretimi', 'kunye-uretimi'] },
+        { ad: 'İşçilik ve Bitiş', slugs: ['mihlama', 'montur', 'rodaj', 'cila', 'kaplama'] },
         { ad: 'Tamir ve Diğer', slugs: ['tas-sokme-takma', 'tamir-revizyon', 'diger'] }
     ];
 

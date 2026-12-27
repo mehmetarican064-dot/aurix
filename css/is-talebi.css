@@ -1161,3 +1161,15 @@
   background: rgba(201, 169, 98, 0.12);
   color: var(--aurix-gold-light);
 }
+
+/* FAZ 1.21 — açılır liste okunurluğu (yalnız iş talebi formu; kapalı select kutusu koyu temada kalır) */
+.it-wizard select option {
+  background: #f2f2f2;
+  color: #1b1b1b;
+}
+
+.it-wizard select optgroup {
+  background: #f2f2f2;
+  color: #111111;
+  font-weight: 700;
+}
