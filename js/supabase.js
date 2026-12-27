@@ -1193,9 +1193,11 @@
                 if (res.error) {
                     var msg = String(res.error.message || '');
                     if (/Could not find the function|PGRST202|schema cache/i.test(msg)) {
+                        /* Teknik ayrıntı yalnız konsola; kullanıcıya sade mesaj */
+                        logSupabaseHata('firma_profil_kaydet (fonksiyon bulunamadı; veritabanı güncellemesi 022 gerekli olabilir)', res.error);
                         return {
                             ok: false,
-                            error: 'Profil kaydetme henüz etkin değil. Veritabanı güncellemesi (022) uygulanmış olmalıdır.'
+                            error: 'Profil şu an kaydedilemiyor. Lütfen daha sonra tekrar deneyin.'
                         };
                     }
                     if (/firma_yok|P0002/i.test(msg)) {

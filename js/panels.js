@@ -1055,7 +1055,8 @@
                     '<div class="form-grup"><label class="form-label">Son geçerlilik (varsa)</label>' +
                     '<input class="form-input" type="date" id="fdBelgeGecer"></div>' +
                     '<div class="form-grup"><label class="form-label">Dosya (PDF/JPG/PNG/WEBP, max 10MB)</label>' +
-                    '<input class="form-input" type="file" id="fdBelgeDosya" accept=".pdf,image/jpeg,image/png,image/webp"></div>' +
+                    '<input class="form-input" type="file" id="fdBelgeDosya" accept=".pdf,image/jpeg,image/png,image/webp">' +
+                    '<p class="form-yardim">iPhone\'dan fotoğraf yüklüyorsanız JPG olarak kaydedin. Kabul edilen: PDF, JPG, PNG, WEBP (en fazla 10 MB).</p></div>' +
                     '<button type="button" class="btn btn--ghost btn--sm" id="fdBelgeYukleBtn">Belgeyi Yükle</button></div>' +
                     '<label class="fp-check"><input type="checkbox" id="fdSahipBeyan"> Firma sahibi/yetkilisi olduğumu beyan ederim.</label>' +
                     '<label class="fp-check"><input type="checkbox" id="fdKvkk"> KVKK Aydınlatma Metni’ni okudum.</label>' +

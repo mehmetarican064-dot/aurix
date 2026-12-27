@@ -1630,7 +1630,9 @@
     }
 
     function kategoriFirmaSayisiGoster(item) {
-        return onayliFirmalar().filter(function (f) { return f.kategoriId === item.id; }).length;
+        /* Özel sayfa kartı (Malzeme Tedarik): kendi id'si firma kategorisi değil; malzeme ve aparat firmalarını say */
+        var idler = item.ozelSayfa === 'malzeme' ? ['malzeme', 'aparat'] : [item.id];
+        return onayliFirmalar().filter(function (f) { return idler.indexOf(f.kategoriId) !== -1; }).length;
     }
 
     function kategoriFirmaSayisi(kategoriId) {
@@ -2893,9 +2895,9 @@
         if (isTalepSehir) isTalepSehir.innerHTML = sehirOpts;
 
         var adminKayitKat = $('adminKayitKategori');
-        if (adminKayitKat) adminKayitKat.innerHTML = opts;
+        if (adminKayitKat) adminKayitKat.innerHTML = '<option value="" selected>Seçin</option>' + yeniKatOpts;
         var adminKayitSehir = $('adminKayitSehir');
-        if (adminKayitSehir) adminKayitSehir.innerHTML = sehirOpts;
+        if (adminKayitSehir) adminKayitSehir.innerHTML = '<option value="" selected>Seçin</option>' + sehirOpts;
 
         var filtreSehir = $('filtreSehir');
         if (filtreSehir) {
@@ -4936,6 +4938,8 @@
         if ($('adminKayitTel')) $('adminKayitTel').value = formatTrCepDisplay(telDigits);
         var hata = firmaBasvuruDogrula(ad, aciklama, telDigits);
         if (hata) { toast(hata, 'error'); return; }
+        if (!sehir) { toast('Lütfen şehir seçin.', 'error'); return; }
+        if (!kategoriId) { toast('Lütfen hizmet kategorisi seçin.', 'error'); return; }
 
         var yeni = firmaBasvuruOlustur(ad, toE164TrCep(telDigits), aciklama, kategoriId, sehir);
         state.firmalar.push(yeni);
