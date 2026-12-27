@@ -42,7 +42,6 @@
         { slug: 'cila', ad: 'Cila' },
         { slug: 'rodaj', ad: 'Rodaj' },
         { slug: 'mine', ad: 'Mine' },
-        { slug: 'lazer-kaynak', ad: 'Lazer Kaynak' },
         { slug: 'zincir-uretimi', ad: 'Zincir Üretimi' },
         { slug: 'montur', ad: 'Montür' },
         { slug: 'tas-sokme-takma', ad: 'Taş Sökme / Takma' },
@@ -50,18 +49,54 @@
         { slug: 'diger', ad: 'Diğer' }
     ];
 
+    /* Formdan kaldırıldı (FAZ 1.19); eski kayıtlarda okunur ad çözümü için saklanır */
+    var IS_KATEGORILERI_ESKI = [
+        { slug: 'lazer-kaynak', ad: 'Lazer Kaynak' }
+    ];
+
+    function kategoriAd(slug) {
+        return labelFor(IS_KATEGORILERI.concat(IS_KATEGORILERI_ESKI), slug);
+    }
+
     var URUN_TURLERI = [
         { slug: 'yuzuk', ad: 'Yüzük' }, { slug: 'kolye', ad: 'Kolye' }, { slug: 'kupe', ad: 'Küpe' },
         { slug: 'bileklik', ad: 'Bileklik' }, { slug: 'zincir', ad: 'Zincir' }, { slug: 'alyans', ad: 'Alyans' },
         { slug: 'bros', ad: 'Broş' }, { slug: 'set', ad: 'Set' }, { slug: 'aksesuar', ad: 'Aksesuar / Parça' }, { slug: 'diger', ad: 'Diğer' }
     ];
 
+    /* dbAd: sunucuya giden metin (eskiden de "Gümüş" gidiyordu); ad: ekranda görünen */
     var MALZEMELER = [
         { slug: '8-ayar', ad: '8 Ayar Altın' }, { slug: '14-ayar', ad: '14 Ayar Altın' }, { slug: '18-ayar', ad: '18 Ayar Altın' },
-        { slug: '22-ayar', ad: '22 Ayar Altın' }, { slug: 'has-altin', ad: 'Has Altın' }, { slug: 'gumus', ad: 'Gümüş' },
-        { slug: 'pirinc', ad: 'Pirinç' }, { slug: 'bronz', ad: 'Bronz' }, { slug: 'celik', ad: 'Çelik' },
-        { slug: 'belirtilmedi', ad: 'Malzeme belirtilmedi' }, { slug: 'diger', ad: 'Diğer' }
+        { slug: '22-ayar', ad: '22 Ayar Altın' }, { slug: 'gumus', ad: '925 Gümüş', dbAd: 'Gümüş' }
     ];
+
+    /* Formdan kaldırıldı (FAZ 1.19); eski kayıtlarda okunur ad çözümü için saklanır */
+    var MALZEMELER_ESKI = [
+        { slug: 'has-altin', ad: 'Has Altın' }, { slug: 'pirinc', ad: 'Pirinç' }, { slug: 'bronz', ad: 'Bronz' },
+        { slug: 'celik', ad: 'Çelik' }, { slug: 'belirtilmedi', ad: 'Malzeme belirtilmedi' }, { slug: 'diger', ad: 'Diğer' }
+    ];
+
+    function malzemeAd(slug) {
+        return labelFor(MALZEMELER.concat(MALZEMELER_ESKI), slug);
+    }
+
+    function malzemeDbAd(slug) {
+        var tum = MALZEMELER.concat(MALZEMELER_ESKI);
+        for (var i = 0; i < tum.length; i++) {
+            if (tum[i].slug === slug) return tum[i].dbAd || tum[i].ad;
+        }
+        return slug;
+    }
+
+    /* Kayıtlı değer formdaki 5 seçenekten biri değilse (eski/kaldırılmış) boş ("Seçin") döner */
+    function malzemeFormDegeri(v) {
+        if (!v) return '';
+        for (var i = 0; i < MALZEMELER.length; i++) {
+            var m = MALZEMELER[i];
+            if (m.slug === v || m.ad === v || m.dbAd === v) return m.slug;
+        }
+        return '';
+    }
 
     var ACILIYET = [
         { slug: 'standart', ad: 'Standart' },
@@ -501,7 +536,8 @@
         h += '<div class="it-sayac" data-it-count="teknik_bilgiler">0 / 1000</div><div class="it-hata" data-it-error="teknik_bilgiler" hidden></div></div>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div><label class="form-label" for="itMalzeme">Malzeme</label>';
-        h += '<select class="form-select" id="itMalzeme" data-it-field="malzeme">' + optionsHtml(MALZEMELER, '', true) + '</select></div>';
+        h += '<select class="form-select" id="itMalzeme" data-it-field="malzeme">' + optionsHtml(MALZEMELER, '', true) + '</select>';
+        h += '<p class="it-yardim">Daha yüksek ayar veya farklı malzeme için açıklamada belirtin.</p></div>';
         h += '<div><label class="form-label">Malzeme sağlayıcı</label>' + radioGroupHtml('malzeme_saglayici', MALZEME_SAGLAYICI, 'gorusulecek') + '</div></div>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div><label class="form-label" for="itGram">Tahmini gram</label>';
@@ -867,6 +903,7 @@
             if (!merged.tas_durumu) merged.tas_durumu = 'yok';
             if (!merged.teslim_sekli) merged.teslim_sekli = 'gorusulecek';
         }
+        merged.malzeme = malzemeFormDegeri(merged.malzeme);
         state.formData = merged;
         Object.keys(state.formData).forEach(function (k) {
             writeField(k, state.formData[k]);
@@ -1094,9 +1131,9 @@
         var h = '<h4>' + esc(d.baslik || 'Başlıksız talep') + '</h4>';
         h += '<p>' + esc(d.aciklama || '') + '</p>';
         h += '<dl>';
-        h += '<dt>Kategori</dt><dd>' + esc(labelFor(IS_KATEGORILERI, d.kategori)) + '</dd>';
+        h += '<dt>Kategori</dt><dd>' + esc(kategoriAd(d.kategori)) + '</dd>';
         h += '<dt>Ürün</dt><dd>' + esc(labelFor(URUN_TURLERI, d.urun_turu)) + '</dd>';
-        h += '<dt>Malzeme</dt><dd>' + esc(labelFor(MALZEMELER, d.malzeme)) + '</dd>';
+        h += '<dt>Malzeme</dt><dd>' + esc(malzemeAd(d.malzeme)) + '</dd>';
         h += '<dt>Konum</dt><dd>' + esc(konumMetni(d.sehir, d.ilce) || '—') + '</dd>';
         h += '<dt>Teslim</dt><dd>' + esc(d.teslim_tarihi || '—') + ' · ' + esc(labelFor(TESLIM_SEKLI, d.teslim_sekli)) + '</dd>';
         h += '<dt>Aciliyet</dt><dd>' + esc(labelFor(ACILIYET, d.aciliyet)) + '</dd>';
@@ -1133,13 +1170,13 @@
             yayinla: yayinla,
             mod: yayinla ? 'yayinla' : 'taslak',
             baslik: String(data.baslik || '').trim(),
-            kategori: labelFor(IS_KATEGORILERI, data.kategori) || data.kategori,
+            kategori: kategoriAd(data.kategori) || data.kategori,
             kategori_slug: data.kategori || null,
             urun_turu: labelFor(URUN_TURLERI, data.urun_turu) || data.urun_turu,
             adet: data.adet || null,
             aciklama: String(data.aciklama || '').trim(),
             teknik_bilgiler: String(data.teknik_bilgiler || '').trim() || null,
-            malzeme: data.malzeme ? (labelFor(MALZEMELER, data.malzeme) || data.malzeme) : null,
+            malzeme: data.malzeme ? (malzemeDbAd(data.malzeme) || data.malzeme) : null,
             malzeme_saglayici: data.malzeme_saglayici,
             tahmini_gram: (data.tahmini_gram === '' || data.tahmini_gram == null) ? null : Number(data.tahmini_gram),
             gram_gorunur: !!data.gram_gorunur,
@@ -1588,7 +1625,7 @@
             var h = '<div class="it-detay__ust">';
             h += '<h3>' + esc(t.baslik || 'İş talebi') + '</h3>';
             h += '<div class="it-detay__metrikler">';
-            h += '<span class="it-badge">' + esc(labelFor(IS_KATEGORILERI, t.kategori) || t.kategori || '—') + '</span>';
+            h += '<span class="it-badge">' + esc(kategoriAd(t.kategori) || t.kategori || '—') + '</span>';
             h += '<span class="' + badgeCls + '">' + esc(labelFor(ACILIYET, t.aciliyet) || t.aciliyet || '—') + '</span>';
             h += '<span class="it-badge">' + esc(konumMetni(t.sehir, t.ilce) || '—') + '</span>';
             if (t._kaynak === 'demo') h += '<span class="it-badge">Demo</span>';
