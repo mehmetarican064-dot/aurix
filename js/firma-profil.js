@@ -182,10 +182,18 @@
     }
 
     function kategoriAdBul(idOrAd) {
-        var list = (global.AURIX_DATA && global.AURIX_DATA.KATEGORILER) || [];
+        var list = ((global.AURIX_DATA && global.AURIX_DATA.FIRMA_KAYIT_KATEGORILERI) || [])
+            .concat((global.AURIX_DATA && global.AURIX_DATA.KATEGORILER) || []);
         var ham = String(idOrAd || '');
+        var yeni = (global.AURIX_DATA && global.AURIX_DATA.FIRMA_KAYIT_KATEGORILERI) || [];
         for (var i = 0; i < list.length; i++) {
-            if (list[i].id === ham || list[i].ad === ham) return list[i].ad;
+            if (list[i].id === ham || list[i].ad === ham) {
+                /* Eski adla kayıtlı değer ("Çizimciler") yeni listede varsa yeni adıyla göster */
+                for (var j = 0; j < yeni.length; j++) {
+                    if (yeni[j].id === list[i].id) return yeni[j].ad;
+                }
+                return list[i].ad;
+            }
         }
         return ham;
     }

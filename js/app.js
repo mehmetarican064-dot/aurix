@@ -351,8 +351,17 @@
 
     function $(id) { return document.getElementById(id); }
 
+    /* Ekranda görünen kategori: yeni sadeleştirilmiş liste önce, yoksa eski liste */
     function kategoriBul(id) {
+        var yeni = (AURIX_DATA.FIRMA_KAYIT_KATEGORILERI || []).find(function (k) { return k.id === id; });
+        if (yeni) return yeni;
         return AURIX_DATA.KATEGORILER.find(function (k) { return k.id === id; }) || { ad: id, ikon: '🏢' };
+    }
+
+    /* Veritabanına yazılan kategori adı: eski değerlerle uyum için eski listedeki ad */
+    function kategoriKayitAd(id) {
+        var eski = AURIX_DATA.KATEGORILER.find(function (k) { return k.id === id; });
+        return eski && eski.ad ? eski.ad : id;
     }
 
     function yeniId() {
@@ -1785,7 +1794,7 @@
     function kategoriIdBul(adVeyaId) {
         if (!adVeyaId) return '';
         var ham = String(adVeyaId).trim();
-        var list = (AURIX_DATA.KATEGORILER || []);
+        var list = (AURIX_DATA.KATEGORILER || []).concat(AURIX_DATA.FIRMA_KAYIT_KATEGORILERI || []);
         for (var i = 0; i < list.length; i++) {
             if (list[i].id === ham || list[i].ad === ham) return list[i].id;
             if (list[i].ad && list[i].ad.toLocaleLowerCase('tr-TR') === ham.toLocaleLowerCase('tr-TR')) {
@@ -3657,8 +3666,7 @@
         var kapakInput = $('firmaProfilKapak');
         var katIds = fpSeciliKategoriler();
         var hizmetKategorileri = katIds.map(function (id) {
-            var kat = kategoriBul(id);
-            return kat && kat.ad ? kat.ad : id;
+            return kategoriKayitAd(id);
         });
 
         if ($('firmaProfilTel')) {
@@ -4725,8 +4733,7 @@
 
         var kategoriAd = kategoriId;
         if (window.AURIX_DATA && AURIX_DATA.KATEGORILER) {
-            var katBul = AURIX_DATA.KATEGORILER.find(function (k) { return k.id === kategoriId; });
-            if (katBul) kategoriAd = katBul.ad;
+            kategoriAd = kategoriKayitAd(kategoriId);
         }
 
         function medyaYukle() {
