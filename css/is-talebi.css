@@ -1086,3 +1086,36 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+/* FAZ 1.16 — 3 aşamalı akış (masaüstü + telefon) */
+.it-aksiyon-bar [hidden] {
+  display: none !important;
+}
+
+.it-wizard.it-wizard--force-steps .it-adimlar {
+  display: flex;
+}
+
+.it-wizard.it-wizard--force-steps .it-aksiyon-bar__nav {
+  display: flex;
+}
+
+.it-gelismis {
+  margin: 14px 0 6px;
+  border: 1px solid var(--aurix-border);
+  border-radius: var(--aurix-radius);
+  background: var(--aurix-surface);
+}
+
+.it-gelismis > summary {
+  cursor: pointer;
+  padding: 12px;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--aurix-text-secondary);
+}
+
+.it-gelismis__icerik {
+  padding: 0 12px 12px;
+}

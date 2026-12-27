@@ -14,13 +14,11 @@
         };
 
     var PROD_HOST = /(?:^|\.)aurixb2b\.com$/i;
-    var SECTIONS = ['ozet', 'detay', 'dosyalar', 'teslimat', 'onizleme'];
+    var SECTIONS = ['ozet', 'detay', 'teslimat'];
     var SECTION_LABELS = {
-        ozet: 'Temel Bilgiler',
-        detay: 'Üretim & Teknik Detaylar',
-        dosyalar: 'Dosyalar',
-        teslimat: 'Teslimat & Gizlilik',
-        onizleme: 'Önizleme'
+        ozet: 'Ne istiyorsun?',
+        detay: 'Detaylar',
+        teslimat: 'Teslimat ve Yayın'
     };
 
     var LS_PENDING = 'aurix_is_talep_pending';
@@ -467,9 +465,9 @@
         h += '</div>';
         h += '<div class="it-taslak-durum" id="itTaslakDurum" aria-live="polite"></div>';
 
-        /* Temel Bilgiler */
+        /* 1. Ne istiyorsun? */
         h += '<section class="it-bolum it-bolum--aktif" data-it-section="ozet">';
-        h += '<h4 class="it-bolum__baslik">Temel Bilgiler</h4>';
+        h += '<h4 class="it-bolum__baslik">Ne istiyorsun?</h4>';
         h += '<p class="it-bolum__alt">Firmaların ilk bakışta anlayacağı başlık ve kategori bilgilerini girin.</p>';
         h += '<div class="it-alan"><label class="form-label" for="itBaslik">Başlık *</label>';
         h += '<input class="form-input" id="itBaslik" data-it-field="baslik" maxlength="90" placeholder="50 adet 14 ayar yüzük için döküm hizmeti">';
@@ -488,20 +486,19 @@
         h += '<div><label class="form-label" for="itAciliyet">Aciliyet</label>';
         h += '<select class="form-select" id="itAciliyet" data-it-field="aciliyet">' + optionsHtml(ACILIYET, 'standart', false) + '</select></div></div>';
         h += '<div class="it-uyari" id="itAcilUyari" hidden>Acil talepler daha yüksek işçilik teklifleri alabilir.</div>';
-        h += '</section>';
-
-        /* Üretim & Teknik Detaylar */
-        h += '<section class="it-bolum" data-it-section="detay">';
-        h += '<h4 class="it-bolum__baslik">Üretim & Teknik Detaylar</h4>';
-        h += '<p class="it-bolum__alt">Teklif kalitesi için açıklamayı net yazın. Teknik notlar isteğe bağlıdır.</p>';
-        h += '<div class="it-alan it-alan--iki">';
-        h += '<div><label class="form-label" for="itAciklama">Açıklama *</label>';
+        h += '<div class="it-alan"><label class="form-label" for="itAciklama">Açıklama *</label>';
         h += '<textarea class="form-textarea" id="itAciklama" data-it-field="aciklama" rows="6" maxlength="2000" placeholder="İşin kapsamı, beklenti, model referansı..."></textarea>';
         h += '<div class="it-sayac" data-it-count="aciklama">0 / 2000</div><div class="it-hata" data-it-error="aciklama" hidden></div></div>';
-        h += '<div><label class="form-label" for="itTeknik">Teknik bilgiler</label>';
-        h += '<textarea class="form-textarea" id="itTeknik" data-it-field="teknik_bilgiler" rows="6" maxlength="1000" placeholder="Ölçü, tolerans, alaşım notu..."></textarea>';
-        h += '<div class="it-sayac" data-it-count="teknik_bilgiler">0 / 1000</div><div class="it-hata" data-it-error="teknik_bilgiler" hidden></div></div></div>';
         h += '<p class="it-yardim">Ölçü, adet, ürün tipi, işçilik beklentisi ve özel talepleri açıkça belirtin.</p>';
+        h += '</section>';
+
+        /* 2. Detaylar (isteğe bağlı) */
+        h += '<section class="it-bolum" data-it-section="detay">';
+        h += '<h4 class="it-bolum__baslik">Detaylar (isteğe bağlı)</h4>';
+        h += '<p class="it-bolum__alt">Bu adımı boş geçebilirsiniz.</p>';
+        h += '<div class="it-alan"><label class="form-label" for="itTeknik">Teknik bilgiler</label>';
+        h += '<textarea class="form-textarea" id="itTeknik" data-it-field="teknik_bilgiler" rows="4" maxlength="1000" placeholder="Ölçü, tolerans, alaşım notu..."></textarea>';
+        h += '<div class="it-sayac" data-it-count="teknik_bilgiler">0 / 1000</div><div class="it-hata" data-it-error="teknik_bilgiler" hidden></div></div>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div><label class="form-label" for="itMalzeme">Malzeme</label>';
         h += '<select class="form-select" id="itMalzeme" data-it-field="malzeme">' + optionsHtml(MALZEMELER, '', true) + '</select></div>';
@@ -512,11 +509,7 @@
         h += '<p class="it-yardim">Birim: gr</p><div class="it-hata" data-it-error="tahmini_gram" hidden></div></div>';
         h += '<div><label class="it-radyo" for="itGramGorunur"><input type="checkbox" id="itGramGorunur" data-it-field="gram_gorunur"><span>Tahmini gramı herkese açık göster</span></label></div></div>';
         h += '<div class="it-alan"><label class="form-label">Taş durumu</label>' + radioGroupHtml('tas_durumu', TAS_DURUMU, 'yok') + '</div>';
-        h += '</section>';
-
-        /* Dosyalar */
-        h += '<section class="it-bolum" data-it-section="dosyalar">';
-        h += '<h4 class="it-bolum__baslik">Dosyalar</h4>';
+        h += '<h5 class="it-bolum__altbaslik">Dosyalar (isteğe bağlı)</h5>';
         h += '<p class="it-bolum__alt">JPG, PNG, WEBP, STL, 3DM, OBJ, STEP, PDF — en fazla 10 dosya, toplam 100 MB.</p>';
         h += '<div class="it-uyari">Telefon numarası, e-posta veya platform dışı iletişim bilgisi içeren dosyalar paylaşmayın.</div>';
         h += '<div class="it-dropzone" id="itDropzone" tabindex="0" role="button" aria-label="Dosya yükle">';
@@ -525,29 +518,24 @@
         h += '<input type="file" id="itFileInput" multiple accept=".jpg,.jpeg,.png,.webp,.stl,.3dm,.obj,.step,.stp,.pdf,image/*" hidden>';
         h += '<div class="it-dosya-listesi" id="itDosyaListesi"></div>';
         h += '<div class="it-hata" data-it-error="dosyalar" hidden></div>';
-        h += '<div class="it-alan" style="margin-top:14px"><label class="form-label">Dosya görünürlüğü</label>';
-        h += radioGroupHtml('dosya_gorunurlugu', DOSYA_GORUNURLUGU, 'talebi_gorenler') + '</div>';
         h += '</section>';
 
-        /* Teslimat & Gizlilik */
+        /* 3. Teslimat ve Yayın */
         h += '<section class="it-bolum" data-it-section="teslimat">';
-        h += '<h4 class="it-bolum__baslik">Teslimat & Gizlilik</h4>';
-        h += '<p class="it-bolum__alt">Şehir, termin, bütçe ve görünürlük tercihlerinizi belirtin.</p>';
+        h += '<h4 class="it-bolum__baslik">Teslimat ve Yayın</h4>';
+        h += '<p class="it-bolum__alt">Şehir, termin ve bütçe bilgisini girin; sonra önizleyip yayınlayın.</p>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div><label class="form-label" for="itSehir">Şehir *</label>';
         h += '<select class="form-select" id="itSehir" data-it-field="sehir">' + sehirOptions('') + '</select>';
         h += '<div class="it-hata" data-it-error="sehir" hidden></div></div>';
         h += '<div><label class="form-label" for="itIlce">İlçe</label>';
         h += '<select class="form-select" id="itIlce" data-it-field="ilce">' + ilceOptions('', '') + '</select></div></div>';
-        h += '<div class="it-alan it-alan--iki">';
-        h += '<div><label class="form-label" for="itTermin">Teslim tarihi (önerilir)</label>';
+        h += '<div class="it-alan">';
+        h += '<label class="form-label" for="itTermin">Teslim tarihi (önerilir)</label>';
         h += '<input class="form-input" type="date" id="itTermin" data-it-field="teslim_tarihi" min="' + minDate + '">';
         h += '<div class="it-hata" data-it-error="teslim_tarihi" hidden></div>';
         h += '<div class="it-uyari" id="itTerminUyari" hidden>Bu teslim süresi firmalar için yetersiz olabilir.</div></div>';
-        h += '<div><label class="form-label">Teslim şekli</label>' + radioGroupHtml('teslim_sekli', TESLIM_SEKLI, 'gorusulecek') + '</div></div>';
-        h += '<div class="it-alan it-alan--iki">';
-        h += '<div><label class="form-label">Bütçe tipi *</label>' + radioGroupHtml('butce_tipi', BUTCE_TIPI, 'teklif_bekliyorum') + '</div>';
-        h += '<div><label class="form-label">Bütçe görünürlüğü</label>' + radioGroupHtml('butce_gorunurlugu', BUTCE_GORUNURLUGU, 'dogrulanmis_firmalar') + '</div></div>';
+        h += '<div class="it-alan"><label class="form-label">Bütçe tipi *</label>' + radioGroupHtml('butce_tipi', BUTCE_TIPI, 'teklif_bekliyorum') + '</div>';
         h += '<div class="it-butce-alanlari" id="itButceAlanlari" hidden>';
         h += '<div class="it-alan it-alan--iki">';
         h += '<div id="itButceMinKutu"><label class="form-label" for="itButceMin">Min. bütçe (₺)</label>';
@@ -556,17 +544,16 @@
         h += '<input class="form-input" type="number" id="itButceMax" data-it-field="butce_max" min="0" step="1" inputmode="numeric"></div></div>';
         h += '<div class="it-hata" data-it-error="butce" hidden></div></div>';
         h += '<p class="it-yardim">Altın, taş veya diğer malzeme bedellerinin bütçeye dahil olup olmadığını açıklamada belirtin.</p>';
-        h += '<h5 class="it-bolum__altbaslik">Gizlilik</h5>';
-        h += '<div class="it-alan it-alan--iki">';
-        h += '<div><label class="form-label">Görünürlük</label>' + radioGroupHtml('gorunurluk', GORUNURLUK, 'tum_dogrulanmis_firmalar') + '</div>';
-        h += '<div><label class="it-radyo" for="itSahipGizli"><input type="checkbox" id="itSahipGizli" data-it-field="sahip_gizli"><span>Firma adıma gizli yayınla (isteğe bağlı)</span></label>';
-        h += '<p class="it-yardim">Gizli yayınlarda doğrulanmış firmalar işi görür; kimliğiniz teklif aşamasına kadar sınırlı kalabilir.</p></div></div>';
-        h += '</section>';
-
-        /* Önizleme */
-        h += '<section class="it-bolum" data-it-section="onizleme">';
-        h += '<h4 class="it-bolum__baslik">Önizleme</h4>';
-        h += '<p class="it-bolum__alt">Yayınlamadan önce talebinizin firmalara nasıl görüneceğini kontrol edin.</p>';
+        h += '<details class="it-gelismis" id="itGelismis"><summary>Gelişmiş seçenekler</summary>';
+        h += '<div class="it-gelismis__icerik">';
+        h += '<div class="it-alan"><label class="form-label">Teslim şekli</label>' + radioGroupHtml('teslim_sekli', TESLIM_SEKLI, 'gorusulecek') + '</div>';
+        h += '<div class="it-alan"><label class="form-label">Bütçe görünürlüğü</label>' + radioGroupHtml('butce_gorunurlugu', BUTCE_GORUNURLUGU, 'dogrulanmis_firmalar') + '</div>';
+        h += '<div class="it-alan"><label class="form-label">Görünürlük</label>' + radioGroupHtml('gorunurluk', GORUNURLUK, 'tum_dogrulanmis_firmalar') + '</div>';
+        h += '<div class="it-alan"><label class="it-radyo" for="itSahipGizli"><input type="checkbox" id="itSahipGizli" data-it-field="sahip_gizli"><span>Firma adıma gizli yayınla (isteğe bağlı)</span></label>';
+        h += '<p class="it-yardim">Gizli yayınlarda doğrulanmış firmalar işi görür; kimliğiniz teklif aşamasına kadar sınırlı kalabilir.</p></div>';
+        h += '<div class="it-alan"><label class="form-label">Dosya görünürlüğü</label>' + radioGroupHtml('dosya_gorunurlugu', DOSYA_GORUNURLUGU, 'talebi_gorenler') + '</div>';
+        h += '</div></details>';
+        h += '<h5 class="it-bolum__altbaslik">Önizleme</h5>';
         h += '<div class="it-onizleme-kart" id="itOnizlemeKart"></div>';
         h += '</section>';
 
@@ -695,9 +682,10 @@
     function syncStepUi() {
         var wizard = document.getElementById('itWizard');
         if (!wizard) return;
-        var desktop = window.matchMedia('(min-width: 768px)').matches;
-        wizard.classList.toggle('it-wizard--desktop', desktop);
-        wizard.classList.toggle('it-wizard--mobile-steps', !desktop);
+        /* 3 aşamalı sihirbaz masaüstünde de çalışır (FAZ 1.16) */
+        wizard.classList.add('it-wizard--force-steps');
+        wizard.classList.add('it-wizard--mobile-steps');
+        wizard.classList.remove('it-wizard--desktop');
         var steps = wizard.querySelectorAll('.it-adim');
         var sections = wizard.querySelectorAll('.it-bolum');
         for (var i = 0; i < steps.length; i++) {
@@ -709,9 +697,14 @@
         }
         var prev = document.getElementById('itPrevBtn');
         var next = document.getElementById('itNextBtn');
+        var sonAdim = state.stepIndex >= SECTIONS.length - 1;
         if (prev) prev.disabled = state.stepIndex <= 0;
-        if (next) next.textContent = state.stepIndex >= SECTIONS.length - 1 ? 'Önizleme' : 'İleri';
-        if (SECTIONS[state.stepIndex] === 'onizleme') renderPreviewCard();
+        if (next) next.hidden = sonAdim;
+        var onBtn = document.getElementById('itPreviewBtn');
+        var pubBtn = document.getElementById('itPublishBtn');
+        if (onBtn) onBtn.hidden = !sonAdim;
+        if (pubBtn) pubBtn.hidden = !sonAdim;
+        if (sonAdim) renderPreviewCard();
         updateBudgetVisibility();
         updateGramGorunurVisibility();
     }
@@ -782,6 +775,11 @@
             el.hidden = true;
             el.textContent = '';
         }
+    }
+
+    function clearFieldError(field) {
+        var key = (field === 'butce_min' || field === 'butce_max' || field === 'butce_tipi') ? 'butce' : field;
+        showError(key, '');
     }
 
     function clearErrors() {
@@ -888,6 +886,7 @@
         var firstSection = null;
 
         function fail(field, msg, section) {
+            if (opts.onlySection && section !== opts.onlySection) return;
             ok = false;
             showError(field, msg);
             if (firstSection == null) firstSection = section;
@@ -906,8 +905,8 @@
         }
 
         var aciklama = String(d.aciklama || '').trim();
-        if (aciklama.length < 40) fail('aciklama', 'Açıklama en az 40 karakter olmalı.', 'detay');
-        else if (aciklama.length > 2000) fail('aciklama', 'Açıklama en fazla 2000 karakter olabilir.', 'detay');
+        if (aciklama.length < 40) fail('aciklama', 'Açıklama en az 40 karakter olmalı.', 'ozet');
+        else if (aciklama.length > 2000) fail('aciklama', 'Açıklama en fazla 2000 karakter olabilir.', 'ozet');
 
         var teknik = String(d.teknik_bilgiler || '');
         if (teknik.length > 1000) fail('teknik_bilgiler', 'Teknik notlar en fazla 1000 karakter olabilir.', 'detay');
@@ -935,8 +934,8 @@
 
         var total = 0;
         for (var i = 0; i < state.localFiles.length; i++) total += (state.localFiles[i].file && state.localFiles[i].file.size) || 0;
-        if (state.localFiles.length > MAX_FILES) fail('dosyalar', 'En fazla 10 dosya ekleyebilirsiniz.', 'dosyalar');
-        if (total > MAX_TOTAL_BYTES) fail('dosyalar', 'Toplam dosya boyutu 100 MB sınırını aşıyor.', 'dosyalar');
+        if (state.localFiles.length > MAX_FILES) fail('dosyalar', 'En fazla 10 dosya ekleyebilirsiniz.', 'detay');
+        if (total > MAX_TOTAL_BYTES) fail('dosyalar', 'Toplam dosya boyutu 100 MB sınırını aşıyor.', 'detay');
 
         if (!ok && firstSection && !opts.silent) {
             var idx = SECTIONS.indexOf(firstSection);
@@ -1092,9 +1091,11 @@
             toast('Önizleme için zorunlu alanları tamamlayın.', 'error');
             return;
         }
-        goStep(SECTIONS.indexOf('onizleme'));
+        goStep(SECTIONS.length - 1);
         renderPreviewCard();
         state.mode = 'onizleme';
+        var kart = document.getElementById('itOnizlemeKart');
+        if (kart && kart.scrollIntoView) kart.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
 
     function payloadFromForm(data, durum, opts) {
@@ -1689,6 +1690,7 @@
         govde.addEventListener('input', function (ev) {
             var t = ev.target;
             if (!t || !t.getAttribute('data-it-field')) return;
+            clearFieldError(t.getAttribute('data-it-field'));
             updateCounters();
             updateBudgetVisibility();
             if (t.getAttribute('data-it-field') === 'tahmini_gram') updateGramGorunurVisibility();
@@ -1720,6 +1722,7 @@
                 }
             }
             if (t.getAttribute('data-it-field')) {
+                clearFieldError(t.getAttribute('data-it-field'));
                 updateBudgetVisibility();
                 scheduleAutosave();
             }
@@ -1744,7 +1747,14 @@
             if (t.id === 'itPrevBtn') goStep(state.stepIndex - 1);
             if (t.id === 'itNextBtn') {
                 if (state.stepIndex >= SECTIONS.length - 1) showPreview();
-                else goStep(state.stepIndex + 1);
+                else if (SECTIONS[state.stepIndex] === 'ozet') {
+                    /* Hatalar yalnız kullanıcı "İleri"ye bastığında görünür */
+                    var vAdim = validate({ onlySection: 'ozet' });
+                    if (!vAdim.ok) {
+                        var hataEl = document.querySelector('.it-hata:not([hidden])');
+                        if (hataEl && hataEl.scrollIntoView) hataEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                    } else goStep(state.stepIndex + 1);
+                } else goStep(state.stepIndex + 1);
             }
             if (t.id === 'itDraftBtn') saveDraft();
             if (t.id === 'itPreviewBtn') showPreview();
