@@ -1291,6 +1291,7 @@
         var msg = String((err && err.message) || err || '');
         if (/oturum_yok|JWT/i.test(msg)) return 'Oturum gerekli.';
         if (/yetkisiz|42501/i.test(msg)) return 'Bu işlem için yetkiniz yok.';
+        if (/teklif_zorunlu/i.test(msg)) return 'Teklif seçilemedi. Sayfayı yenileyip tekrar deneyin.';
         if (/durum_uygun_degil|teklif_durum/i.test(msg)) return 'İş/teklif durumu bu işleme uygun değil.';
         if (/teklif_yok|is_yok|P0002/i.test(msg)) return 'Kayıt bulunamadı.';
         if (/gecersiz_durum/i.test(msg)) return 'Geçersiz durum.';
@@ -1318,7 +1319,11 @@
     function isTeklifKabulEt(teklifId) {
         var sb = getClient();
         if (!sb) return Promise.resolve({ ok: false, error: 'Bağlantı yok.' });
-        return sb.rpc('is_teklif_kabul_et', { p_teklif_id: Number(teklifId) }).then(function (res) {
+        var teklifIdMetin = String(teklifId || '').trim();
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(teklifIdMetin)) {
+            return Promise.resolve({ ok: false, error: 'Teklif bulunamadı. Sayfayı yenileyip tekrar deneyin.' });
+        }
+        return sb.rpc('is_teklif_kabul_et', { p_teklif_id: teklifIdMetin }).then(function (res) {
             if (res.error) return { ok: false, error: teklifDurumHata(res.error) };
             return Object.assign({ ok: true }, res.data || {});
         }).catch(function (e) {
