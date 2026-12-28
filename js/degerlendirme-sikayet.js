@@ -170,6 +170,7 @@
         state.baslik = opts.baslik || 'İş talebi';
         state.puan = 0;
         state.onSuccess = typeof opts.onSuccess === 'function' ? opts.onSuccess : null;
+        state.onZatenDegerlendirildi = typeof opts.onZatenDegerlendirildi === 'function' ? opts.onZatenDegerlendirildi : null;
 
         ensureModal();
         var h = document.getElementById('degSikBaslik');
@@ -237,6 +238,12 @@
         if (btn) btn.disabled = true;
         AurixSupabase.degerlendirmeGonder(state.isId, state.puan, yorumEl ? yorumEl.value : '').then(function (res) {
             if (!res.ok) {
+                if (/zaten değerlendirme/i.test(String(res.error || ''))) {
+                    toast('Bu iş zaten değerlendirildi.', 'info');
+                    modalKapat('degSikModal');
+                    if (state.onZatenDegerlendirildi) state.onZatenDegerlendirildi();
+                    return;
+                }
                 toast(res.error || 'Değerlendirme gönderilemedi.', 'error');
                 return;
             }

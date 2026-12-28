@@ -76,7 +76,7 @@
     <link rel="preconnect" href="https://svsouqnhtlpcpdvqahmd.supabase.co" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css?v=68">
-    <link rel="stylesheet" href="css/is-talebi.css?v=47">
+    <link rel="stylesheet" href="css/is-talebi.css?v=48">
     <link rel="stylesheet" href="css/admin.css?v=27">
 </head>
 <body>
@@ -1027,7 +1027,7 @@
         <div class="modal__kutu modal__kutu--genis modal__kutu--profil" id="detayModalKutu">
             <div class="modal__baslik detay-profil__ust">
                 <h3 class="detay-profil__ust-baslik">Firma Profili</h3>
-                <button class="modal__kapat" data-modal-kapat="detayModal" aria-label="Kapat">×</button>
+                <button type="button" class="modal__kapat" data-modal-kapat="detayModal" aria-label="Kapat">×</button>
             </div>
 
             <div class="detay-profil__govde">
@@ -1127,7 +1127,7 @@
                     <h3 id="uyelikModalBaslik">AURIX B2B Platformuna Hoş Geldiniz</h3>
                     <p class="uyelik-modal__altbaslik">Kuyumculuk sektörünün doğrulanmış B2B ticaret ve imalat ağı.</p>
                 </div>
-                <button class="modal__kapat" data-modal-kapat="girisModal" aria-label="Kapat">×</button>
+                <button type="button" class="modal__kapat" data-modal-kapat="girisModal" aria-label="Kapat">×</button>
             </div>
             <div class="uyelik-panel" id="uyelikPanelGiris">
                 <form id="girisForm" novalidate>
@@ -1273,7 +1273,7 @@
         <div class="modal__kutu modal__kutu--uyelik">
             <div class="modal__baslik">
                 <h3 id="firmaBasvuruBaslik">Firma Hesabı Oluştur</h3>
-                <button class="modal__kapat" data-modal-kapat="firmaBasvuruModal" aria-label="Kapat">×</button>
+                <button type="button" class="modal__kapat" data-modal-kapat="firmaBasvuruModal" aria-label="Kapat">×</button>
             </div>
             <p class="giris-modal__metin">Firma / atölye başvurusunu tamamlayın. Belgeler gizli saklanır; onaylanmadan Firmalar sayfasında görünmezsiniz.</p>
             <form id="firmaBasvuruForm" novalidate>
@@ -1360,7 +1360,7 @@
         <div class="modal__kutu modal__kutu--genis">
             <div class="modal__baslik">
                 <h3>Yeni Firma Ekle</h3>
-                <button class="modal__kapat" data-modal-kapat="adminKayitModal" aria-label="Kapat">×</button>
+                <button type="button" class="modal__kapat" data-modal-kapat="adminKayitModal" aria-label="Kapat">×</button>
             </div>
             <form id="adminKayitForm">
                 <div class="form-grup">
@@ -1398,7 +1398,7 @@
         <div class="modal__kutu">
             <div class="modal__baslik">
                 <h3>Firmayı Sil</h3>
-                <button class="modal__kapat" data-modal-kapat="adminSilModal" aria-label="Kapat">×</button>
+                <button type="button" class="modal__kapat" data-modal-kapat="adminSilModal" aria-label="Kapat">×</button>
             </div>
             <p class="admin-sil-metin">Bu firmayı silmek istediğinize emin misiniz?</p>
             <div class="admin-sil-aksiyon">
@@ -1433,7 +1433,7 @@
         <div class="modal__kutu modal__kutu--genis">
             <div class="modal__baslik">
                 <h3>Teklif Ver</h3>
-                <button class="modal__kapat" data-modal-kapat="teklifModal" aria-label="Kapat">×</button>
+                <button type="button" class="modal__kapat" data-modal-kapat="teklifModal" aria-label="Kapat">×</button>
             </div>
             <div class="teklif-modal__is-ozet">
                 <p class="teklif-modal__is-baslik" id="teklifIsBaslik">—</p>
@@ -1476,12 +1476,16 @@
             <div class="msg-akisi" id="mesajAkisi" aria-live="polite"></div>
             <form class="msg-form" id="mesajForm" autocomplete="off">
                 <input type="file" id="mesajDosyaInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden>
-                <button type="button" class="btn btn--ghost btn--sm msg-form__ek" id="mesajDosyaBtn" title="Dosya ekle" aria-label="Dosya ekle">Dosya</button>
-                <div class="msg-form__govde">
-                    <div class="msg-form__dosya" id="mesajDosyaOnizleme" hidden></div>
-                    <textarea class="form-textarea msg-form__input" id="mesajMetin" rows="1" maxlength="4000" placeholder="Mesajınızı yazın…"></textarea>
+                <div class="msg-form__dosya" id="mesajDosyaOnizleme" hidden></div>
+                <div class="msg-form__bar">
+                    <div class="msg-form__govde">
+                        <textarea class="form-textarea msg-form__input" id="mesajMetin" rows="2" maxlength="4000" placeholder="Mesajınızı yazın…" aria-label="Mesajınız"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--sm msg-form__gonder" id="mesajGonderBtn">Gönder</button>
                 </div>
-                <button type="submit" class="btn btn--primary btn--sm msg-form__gonder" id="mesajGonderBtn">Gönder</button>
+                <div class="msg-form__alt">
+                    <button type="button" class="msg-form__ek" id="mesajDosyaBtn" title="Dosya ekle" aria-label="Dosya ekle">📎 Dosya ekle</button>
+                </div>
             </form>
         </div>
     </div>
@@ -1501,10 +1505,10 @@
     <script src="js/supabase.js?v=46" defer></script>
     <script src="js/is-talebi-service.js?v=41" defer></script>
     <script src="js/is-talebi.js?v=51" defer></script>
-    <script src="js/mesajlasma.js?v=4" defer></script>
-    <script src="js/degerlendirme-sikayet.js?v=2" defer></script>
+    <script src="js/mesajlasma.js?v=5" defer></script>
+    <script src="js/degerlendirme-sikayet.js?v=3" defer></script>
     <script src="js/authService.js?v=24" defer></script>
-    <script src="js/panels.js?v=38" defer></script>
+    <script src="js/panels.js?v=39" defer></script>
     <script src="js/market-service.js?v=25" defer></script>
     <script src="js/admin-service.js?v=42" defer></script>
     <script src="js/admin.js?v=42" defer></script>

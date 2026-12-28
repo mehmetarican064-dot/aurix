@@ -16,6 +16,7 @@
     var lastHasFirma = false;
     var lastFirma = null;
     var lastFirmaError = null;
+    var degerlendirilenIsler = {};
 
     function firmaKartMeta(firma) {
         var FP = global.AurixFirmaProfil || {};
@@ -212,13 +213,14 @@
             var terminEtiket = t.terminGun != null && isFinite(t.terminGun)
                 ? (t.terminGun + ' gün')
                 : (t.termin || '—');
-            var metaSatir = '';
+            var metaParcalar = [];
             if (t.isSehir) {
-                metaSatir += '<span class="fp-teklif-kart__sehir">' + esc(t.isSehir) + '</span>';
+                metaParcalar.push('<span class="fp-teklif-kart__sehir">' + esc(t.isSehir) + '</span>');
             }
             if (t.isDurum) {
-                metaSatir += '<span class="fp-teklif-kart__sehir">' + esc(isDurumEtiket(t.isDurum)) + '</span>';
+                metaParcalar.push('<span class="fp-teklif-kart__sehir">' + esc(isDurumEtiket(t.isDurum)) + '</span>');
             }
+            var metaSatir = metaParcalar.join(' · ');
             return '<article class="fp-teklif-kart" data-teklif-id="' + esc(String(t.id || '')) +
                 '" data-is-id="' + esc(String(t.isId || t.is_id || '')) + '">' +
                 '<div class="fp-teklif-kart__ust">' +
@@ -411,6 +413,7 @@
             var durum = o.durum || 'teklif_bekliyor';
             var teklifBekliyor = durum === 'teklif_bekliyor' || durum === 'Acik';
             var tamamlandi = durum === 'tamamlandi';
+            var degerlendirildi = !!degerlendirilenIsler[String(o.id || '')];
             var idAttr = esc(String(o.id || ''));
             var baslikAttr = esc(o.baslik || 'İş talebi');
             return '<li class="fp-is-satir" data-is-id="' + idAttr + '">' +
@@ -427,9 +430,11 @@
                       '">Teklifleri Gör</button>'
                     : '') +
                 (tamamlandi
-                    ? '<button type="button" class="btn btn--gold btn--sm" data-panel-aksiyon="degerlendir" data-is-id="' +
+                    ? (degerlendirildi
+                        ? '<button type="button" class="btn btn--ghost btn--sm" disabled>Değerlendirildi</button>'
+                        : '<button type="button" class="btn btn--gold btn--sm" data-panel-aksiyon="degerlendir" data-is-id="' +
                       idAttr + '" data-sohbet-baslik="' + baslikAttr +
-                      '">Değerlendir / Puan Ver</button>' +
+                      '">Değerlendir / Puan Ver</button>') +
                       '<button type="button" class="btn btn--ghost btn--sm" data-panel-aksiyon="sikayet-et" data-is-id="' +
                       idAttr + '" data-sohbet-baslik="' + baslikAttr +
                       '">Şikayet Et</button>'
@@ -1328,7 +1333,14 @@
                     AurixDegerlendirmeSikayet.degerlendirAc({
                         isTalebiId: degIsId,
                         baslik: degerlendirBtn.getAttribute('data-sohbet-baslik') || 'İş talebi',
-                        onSuccess: function () { yenileIslerimSekmesi(); }
+                        onSuccess: function () {
+                            degerlendirilenIsler[String(degIsId)] = true;
+                            yenileIslerimSekmesi();
+                        },
+                        onZatenDegerlendirildi: function () {
+                            degerlendirilenIsler[String(degIsId)] = true;
+                            yenileIslerimSekmesi();
+                        }
                     });
                     return;
                 }

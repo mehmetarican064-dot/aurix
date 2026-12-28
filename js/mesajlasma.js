@@ -251,14 +251,16 @@
                 '<div class="msg-secici" id="mesajKarsiSecici" hidden></div>' +
                 '<div class="msg-akisi" id="mesajAkisi" aria-live="polite"></div>' +
                 '<form class="msg-form" id="mesajForm" autocomplete="off">' +
+                '<input type="file" id="mesajDosyaInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden>' +
                 '<div class="msg-form__dosya" id="mesajDosyaOnizleme" hidden></div>' +
                 '<div class="msg-form__bar">' +
-                '<input type="file" id="mesajDosyaInput" accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf" hidden>' +
-                '<button type="button" class="msg-form__ek" id="mesajDosyaBtn" title="Dosya ekle" aria-label="Dosya ekle">📎</button>' +
                 '<div class="msg-form__govde">' +
-                '<textarea class="msg-form__input" id="mesajMetin" rows="1" maxlength="4000" placeholder="Mesajınızı yazın…"></textarea>' +
+                '<textarea class="form-textarea msg-form__input" id="mesajMetin" rows="2" maxlength="4000" placeholder="Mesajınızı yazın…" aria-label="Mesajınız"></textarea>' +
                 '</div>' +
                 '<button type="submit" class="btn btn--primary btn--sm msg-form__gonder" id="mesajGonderBtn">Gönder</button>' +
+                '</div>' +
+                '<div class="msg-form__alt">' +
+                '<button type="button" class="msg-form__ek" id="mesajDosyaBtn" title="Dosya ekle" aria-label="Dosya ekle">📎 Dosya ekle</button>' +
                 '</div>' +
                 '</form>' +
                 '</div>';

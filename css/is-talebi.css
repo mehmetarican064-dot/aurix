@@ -763,27 +763,27 @@
 .msg-baslik__alt {
   margin: 4px 0 0;
   font-size: 0.85rem;
-  color: var(--aurix-muted, #6b7280);
+  color: var(--aurix-text-secondary, #b4b4bb);
 }
 .msg-akisi {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 12px 4px 16px;
+  padding: 14px 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background:
-    linear-gradient(180deg, rgba(15, 23, 42, 0.02), transparent 40%),
-    var(--aurix-bg, #f8fafc);
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--aurix-border);
   border-radius: 12px;
   margin: 0 0 8px;
+  color: var(--aurix-text, #f5f5f7);
 }
 .msg-bos {
   margin: auto;
   text-align: center;
-  color: var(--aurix-muted, #6b7280);
+  color: var(--aurix-text-secondary, #b4b4bb);
   font-size: 0.92rem;
   padding: 24px 12px;
 }
@@ -791,25 +791,28 @@
   max-width: 82%;
   padding: 10px 12px;
   border-radius: 14px;
-  background: #fff;
-  border: 1px solid var(--aurix-border, #e5e7eb);
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  background: #26262c;
+  color: #f5f5f7;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 .msg-balon--ben {
   align-self: flex-end;
-  background: linear-gradient(160deg, #0f766e, #115e59);
-  color: #f8fafc;
-  border-color: transparent;
+  background: #115e59;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.18);
+  border-bottom-right-radius: 4px;
 }
 .msg-balon--karsi {
   align-self: flex-start;
+  border-bottom-left-radius: 4px;
 }
 .msg-balon__metin {
   margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
   font-size: 0.95rem;
-  line-height: 1.4;
+  line-height: 1.45;
 }
 .msg-balon__dosya {
   display: inline-flex;
@@ -823,9 +826,9 @@
   font-size: 0.85rem;
 }
 .msg-balon--karsi .msg-balon__dosya {
-  border-color: var(--aurix-border, #d1d5db);
-  background: #f3f4f6;
-  color: var(--aurix-text, #111827);
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f5f7;
 }
 .msg-balon__gorsel {
   display: block;
@@ -838,13 +841,14 @@
   overflow: hidden;
   border: 1px solid rgba(255,255,255,0.35);
   background: rgba(255,255,255,0.12);
+  color: inherit;
   cursor: pointer;
   padding: 0;
   flex-shrink: 0;
 }
 .msg-balon--karsi .msg-balon__gorsel {
-  border-color: var(--aurix-border, #d1d5db);
-  background: #f3f4f6;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.08);
 }
 .msg-balon__gorsel-yukleniyor {
   display: flex;
@@ -855,7 +859,7 @@
   padding: 10px 12px;
   font-size: 0.78rem;
   text-align: center;
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .msg-balon__gorsel-img {
   display: block;
@@ -867,45 +871,50 @@
 .msg-balon__zaman {
   display: block;
   margin-top: 6px;
-  font-size: 0.72rem;
-  opacity: 0.75;
+  font-size: 0.75rem;
+  color: rgba(245, 245, 247, 0.78);
+  text-align: right;
 }
 .msg-form {
   flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 0 20px;
+  gap: 6px;
+  padding: 8px 0 16px;
   border-top: 0;
 }
 .msg-form__bar {
   display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.msg-form__alt {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--aurix-border, #e5e7eb);
-  background: var(--aurix-surface, #fff);
 }
 .msg-form__ek {
   flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  padding: 0;
+  width: auto;
+  height: auto;
+  min-height: 32px;
+  padding: 4px 8px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 8px;
   background: transparent;
-  color: var(--aurix-muted, #6b7280);
+  color: var(--aurix-text-secondary, #b4b4bb);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 1.2rem;
-  line-height: 1;
-  transition: background-color 0.15s ease;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  text-decoration: underline;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
-.msg-form__ek:hover {
-  background: rgba(15, 23, 42, 0.06);
+.msg-form__ek:hover,
+.msg-form__ek:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--aurix-text, #f5f5f7);
 }
 .msg-form__govde {
   flex: 1 1 auto;
@@ -914,35 +923,34 @@
 .msg-form__input {
   display: block;
   width: 100%;
-  min-height: 22px;
-  max-height: 90px;
+  min-height: 64px;
+  max-height: 120px;
   margin: 0;
-  padding: 8px 6px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--aurix-text, #111827);
+  padding: 10px 12px;
+  border: 1px solid var(--aurix-border-strong, rgba(197, 160, 89, 0.35));
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--aurix-text, #f5f5f7);
   resize: none;
   font: inherit;
   font-size: 0.95rem;
-  line-height: 1.35;
-  outline: none;
-  box-shadow: none;
+  line-height: 1.4;
+  box-sizing: border-box;
+}
+.msg-form__input::placeholder {
+  color: #a8a8b0;
+  opacity: 1;
+}
+.msg-form__input:focus {
+  outline: 2px solid var(--aurix-gold, #c5a059);
+  outline-offset: 1px;
 }
 .msg-form__gonder {
   flex: 0 0 auto;
-  height: 38px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 0;
-  box-shadow: none;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 12px;
   white-space: nowrap;
-}
-.msg-form__gonder:hover,
-.msg-form__gonder:active,
-.msg-form__gonder:focus-visible {
-  transform: none;
-  box-shadow: none;
 }
 .msg-form__dosya {
   display: flex;
@@ -951,15 +959,32 @@
   gap: 8px;
   padding: 6px 10px;
   border-radius: 10px;
-  background: #f3f4f6;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--aurix-text, #f5f5f7);
   font-size: 0.82rem;
+  min-width: 0;
+  word-break: break-word;
 }
 .msg-form__dosya-sil {
   border: 0;
   background: transparent;
+  color: inherit;
   cursor: pointer;
   font-size: 1.1rem;
   line-height: 1;
+  min-width: 32px;
+  min-height: 32px;
+}
+@media (max-width: 520px) {
+  .modal__kutu--msg {
+    padding: 16px 12px 0;
+  }
+  .msg-balon {
+    max-width: 90%;
+  }
+  .msg-form__gonder {
+    padding: 0 14px;
+  }
 }
 .msg-secici {
   flex: 0 0 auto;
