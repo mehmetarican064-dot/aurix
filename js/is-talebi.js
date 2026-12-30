@@ -181,8 +181,12 @@
     var TESLIM_SEKLI = [
         { slug: 'elden', ad: 'Elden teslim' },
         { slug: 'kargo', ad: 'Kargo' },
-        { slug: 'kurye', ad: 'Kurye' },
         { slug: 'gorusulecek', ad: 'Görüşülecek' }
+    ];
+
+    /* Yeni seçim listesinden kaldırıldı; eski kayıtların etiketi okunur kalsın */
+    var TESLIM_SEKLI_ESKI = [
+        { slug: 'kurye', ad: 'Kurye' }
     ];
 
     var BUTCE_TIPI = [
@@ -1050,6 +1054,8 @@
             if (!merged.tas_durumu) merged.tas_durumu = 'yok';
             if (!merged.teslim_sekli) merged.teslim_sekli = 'gorusulecek';
         }
+        /* Eski taslak/kayıtta 'kurye' varsa seçenek listede yok; varsayılana dön */
+        if (merged.teslim_sekli === 'kurye') merged.teslim_sekli = 'gorusulecek';
         merged.malzeme = malzemeFormDegeri(merged.malzeme);
         merged.urun_turu = urunFormDegeri(merged.urun_turu);
         state.formData = merged;
@@ -1283,7 +1289,7 @@
         h += '<dt>Ürün</dt><dd>' + esc(labelFor(URUN_TURLERI, d.urun_turu)) + '</dd>';
         h += '<dt>Malzeme</dt><dd>' + esc(malzemeAd(d.malzeme)) + '</dd>';
         h += '<dt>Konum</dt><dd>' + esc(konumMetni(d.sehir, d.ilce) || '—') + '</dd>';
-        h += '<dt>Teslim</dt><dd>' + esc(d.teslim_tarihi || '—') + ' · ' + esc(labelFor(TESLIM_SEKLI, d.teslim_sekli)) + '</dd>';
+        h += '<dt>Teslim</dt><dd>' + esc(d.teslim_tarihi || '—') + ' · ' + esc(labelFor(TESLIM_SEKLI.concat(TESLIM_SEKLI_ESKI), d.teslim_sekli)) + '</dd>';
         h += '<dt>Aciliyet</dt><dd>' + esc(labelFor(ACILIYET, d.aciliyet)) + '</dd>';
         h += '<dt>Bütçe</dt><dd>' + esc(butce) + '</dd>';
         h += '<dt>Dosya</dt><dd>' + state.localFiles.length + ' dosya</dd>';
