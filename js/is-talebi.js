@@ -1543,10 +1543,13 @@
         } else if (durum === 'iptal_edildi' || durum === 'Iptal') {
             h += '<button type="button" class="btn btn--secondary" data-it-owner-islem="arsiv" data-it-owner-id="' + esc(t.id) + '">Arşivle</button>';
             h += '<p class="it-yardim">Talep iptal edilmiş. Yalnızca görüntüleyebilir veya arşivleyebilirsiniz.</p>';
+        } else if (durum === 'firma_secildi' || durum === 'teklif_secildi' || durum === 'is_emri_olusturuldu' || durum === 'uretimde') {
+            h += '<p class="it-yardim">İptal etmek için info@aurixb2b.com adresine yazın.</p>';
         } else if (durum === 'tamamlandi' || durum === 'Tamamlandi') {
             h += '<p class="it-yardim">Talep tamamlanmış. Yalnızca görüntüleyebilirsiniz.</p>';
         } else {
-            h += '<p class="it-yardim">Bu talep şu an düzenlenemez (' + esc(durum || '—') + ').</p>';
+            var durumEtiketi = TALEP_DURUM_ETIKET[durum];
+            h += '<p class="it-yardim">Bu talep şu an düzenlenemez' + (durumEtiketi ? ' (' + esc(durumEtiketi) + ')' : '') + '.</p>';
         }
         h += '</div>';
         return h;

@@ -1296,7 +1296,7 @@
         if (/teklif_yok|is_yok|P0002/i.test(msg)) return 'Kayıt bulunamadı.';
         if (/gecersiz_durum/i.test(msg)) return 'Geçersiz durum.';
         if (/function.*is_teklif|function.*is_durum|PGRST202/i.test(msg)) {
-            return 'Teklif kabul API’si eksik. Migration 043 uygulanmalı.';
+            return 'Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.';
         }
         return hataMesaji(err);
     }
@@ -1373,7 +1373,7 @@
         if (/detay_uzun/i.test(msg)) return 'Şikayet detayı en fazla 2000 karakter olabilir.';
         if (/firma_yok|is_yok|P0002/i.test(msg)) return 'Kayıt bulunamadı.';
         if (/function.*degerlendirme_|function.*sikayet_|PGRST202/i.test(msg)) {
-            return 'Değerlendirme/şikayet API’si eksik. Migration 044 uygulanmalı.';
+            return 'Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.';
         }
         return hataMesaji(err);
     }
@@ -1438,7 +1438,7 @@
         if (/oda_sicil_eslesmedi|sahiplik_eslesmedi/i.test(msg)) return 'Oda/sicil veya sahiplik eşleşmesi işaretlenmedi.';
         if (/telefon_teyit_yok/i.test(msg)) return 'Telefon doğrulaması veya admin teyidi gerekli.';
         if (/PGRST202|firma_dogrulama|does not exist/i.test(msg)) {
-            return 'Doğrulama API’si eksik. Migration 025/026 uygulanmalı.';
+            return 'Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.';
         }
         return hataMesaji(err);
     }

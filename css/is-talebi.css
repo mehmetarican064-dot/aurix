@@ -409,6 +409,8 @@
 
 .it-onizleme-kart dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   color: var(--aurix-text);
 }
 
@@ -746,7 +748,9 @@
   width: min(700px, 96vw);
   max-width: 700px;
   height: min(600px, 90vh);
+  height: min(600px, 90dvh);
   max-height: min(600px, 90vh);
+  max-height: min(600px, 90dvh);
   display: flex;
   flex-direction: column;
   padding: 22px 22px 0;

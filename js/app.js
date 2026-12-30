@@ -749,10 +749,10 @@
         'assets/images/mihlama.png',
         'assets/images/tas.png',
         'assets/images/mum.png',
-        'assets/images/makine.png',
+        'assets/images/makine.png?v=2',
         'assets/images/malzeme.jpg',
-        'assets/images/lazer.png',
-        'assets/images/kalip.png',
+        'assets/images/lazer.png?v=2',
+        'assets/images/kalip.png?v=2',
         'assets/images/firma.png'
     ];
 

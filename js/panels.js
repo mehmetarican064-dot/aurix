@@ -543,7 +543,7 @@
         hedef.hidden = false;
         hedef.innerHTML = '<p class="fp-bos-metin">Teklifler yükleniyor…</p>';
         if (!global.AurixSupabase || typeof AurixSupabase.isTalebiTeklifleri !== 'function') {
-            hedef.innerHTML = '<p class="fp-bos-metin">Teklif listesi servisi hazır değil (043).</p>';
+            hedef.innerHTML = '<p class="fp-bos-metin">Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.</p>';
             return;
         }
         AurixSupabase.isTalebiTeklifleri(isId).then(function (res) {
@@ -929,7 +929,7 @@
         var el = $('panelSekmeDogrulama');
         if (!el) return;
         if (!global.AurixSupabase || typeof AurixSupabase.firmaDogrulamaOzet !== 'function') {
-            el.innerHTML = '<div class="fp-bos-kutu"><p class="fp-bos-metin">Doğrulama servisi hazır değil. Migration 025 gerekir.</p></div>';
+            el.innerHTML = '<div class="fp-bos-kutu"><p class="fp-bos-metin">Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.</p></div>';
             return;
         }
         el.innerHTML = renderDogrulamaPlaceholder();

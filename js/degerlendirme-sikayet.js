@@ -203,7 +203,7 @@
                 return;
             }
             if (!global.AurixSupabase || typeof AurixSupabase.sikayetBildir !== 'function') {
-                toast('Şikayet servisi hazır değil (044).', 'error');
+                toast('Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.', 'error');
                 return;
             }
             state.gonderiliyor = true;
@@ -231,7 +231,7 @@
         }
         var yorumEl = document.getElementById('dsYorum');
         if (!global.AurixSupabase || typeof AurixSupabase.degerlendirmeGonder !== 'function') {
-            toast('Değerlendirme servisi hazır değil (044).', 'error');
+            toast('Şu anda kullanılamıyor, lütfen daha sonra tekrar deneyin.', 'error');
             return;
         }
         state.gonderiliyor = true;
