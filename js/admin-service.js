@@ -37,6 +37,9 @@
         if (/network|Failed to fetch|Load failed/i.test(msg)) {
             return 'Bağlantı kurulamadı. İnternetinizi kontrol edin.';
         }
+        if (/function.*iletisim/i.test(msg)) {
+            return 'İletişim mesajları şu anda kullanılamıyor.';
+        }
         if (/function.*sikayet/i.test(msg)) {
             return 'Şikâyet API’si eksik. Migration 044 uygulanmalı.';
         }
@@ -281,6 +284,24 @@
         });
     }
 
+    function iletisimListesi(durum) {
+        return rpc('admin_iletisim_listesi', { p_durum: durum || null }).then(function (res) {
+            if (!res.ok) return res;
+            var rows = (res.data && Array.isArray(res.data.mesajlar)) ? res.data.mesajlar : [];
+            return { ok: true, data: rows, error: null };
+        });
+    }
+
+    function iletisimGuncelle(id, yeniDurum, adminNot) {
+        return rpc('admin_iletisim_guncelle', {
+            p_id: id,
+            p_yeni_durum: yeniDurum,
+            p_admin_not: adminNot || null
+        }).then(function (res) {
+            return rpcJsonOk(res, 'Mesaj durumu güncellenemedi.');
+        });
+    }
+
     function dogrulamaListesi(filtre) {
         return rpc('admin_dogrulama_listesi').then(function (res) {
             if (!res.ok) return res;
@@ -467,6 +488,8 @@
         sistemDurumu: sistemDurumu,
         sikayetListesi: sikayetListesi,
         sikayetGuncelle: sikayetGuncelle,
+        iletisimListesi: iletisimListesi,
+        iletisimGuncelle: iletisimGuncelle,
         hataMesaji: hataMesaji
     };
 })(typeof window !== 'undefined' ? window : this);

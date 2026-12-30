@@ -8,6 +8,7 @@
     var aktifBolum = 'genel';
     var firmaOnaySekme = 'basvuru_bekliyor';
     var sikayetFiltre = 'hepsi';
+    var iletisimFiltre = 'hepsi';
     var yukleniyor = {};
     var cache = {
         ozet: null,
@@ -18,6 +19,7 @@
         teklifler: [],
         islemler: [],
         sikayetler: [],
+        iletisim: [],
         sistem: null,
         aktiviteler: null,
         harita: null,
@@ -471,6 +473,7 @@
             isler: 'İş Talepleri',
             teklifler: 'Teklifler',
             sikayetler: 'Şikâyetler',
+            iletisim: 'İletişim',
             islemler: 'İşlem Kayıtları',
             sistem: 'Sistem Durumu'
         };
@@ -501,6 +504,7 @@
             if (id === 'isler') return yukleIsler();
             if (id === 'teklifler') return yukleTeklifler();
             if (id === 'sikayetler') return yukleSikayetler();
+            if (id === 'iletisim') return yukleIletisim();
             if (id === 'islemler') return yukleIslemler();
             if (id === 'sistem') return yukleSistem();
             el.innerHTML = bosDurum('Bölüm bulunamadı.');
@@ -830,6 +834,7 @@
             ['kullanicilar', 'Kullanıcılar'],
             ['isler', 'İş Talepleri'],
             ['sikayetler', 'Şikâyetler'],
+            ['iletisim', 'İletişim'],
             ['islemler', 'İşlem Kayıtları'],
             ['sistem', 'Sistem Durumu']
         ];
@@ -2043,6 +2048,83 @@
                 : bosDurum('Bu filtrede şikâyet yok.'));
     }
 
+    /* ---------- İletişim mesajları ---------- */
+    var ILETISIM_KONU = {
+        destek: 'Teknik destek',
+        basvuru: 'Firma başvurusu',
+        'geri-bildirim': 'Geri bildirim',
+        kvkk: 'KVKK / gizlilik',
+        diger: 'Diğer'
+    };
+
+    function iletisimDurumRozet(durum) {
+        var d = String(durum || '').toLowerCase();
+        var etiketMap = { yeni: 'Yeni', okundu: 'Okundu', cevaplandi: 'Cevaplandı' };
+        var etiket = etiketMap[d] || durum || '—';
+        var cls = 'ap-badge';
+        if (d === 'cevaplandi') cls += ' ap-badge--ok';
+        else if (d === 'okundu') cls += ' ap-badge--warn';
+        else cls += ' ap-badge--bad';
+        return '<span class="' + cls + '">' + esc(etiket) + '</span>';
+    }
+
+    function yukleIletisim() {
+        var s = svc();
+        if (!s || typeof s.iletisimListesi !== 'function') {
+            $('apIcerik').innerHTML = hataDurum('İletişim bölümü şu anda kullanılamıyor.');
+            return;
+        }
+        setBolumLoading('iletisim', true);
+        s.iletisimListesi(iletisimFiltre).then(function (res) {
+            setBolumLoading('iletisim', false);
+            if (aktifBolum !== 'iletisim') return;
+            if (!res.ok) {
+                $('apIcerik').innerHTML = hataDurum(res.error);
+                return;
+            }
+            cache.iletisim = Array.isArray(res.data) ? res.data : [];
+            renderIletisim();
+        });
+    }
+
+    function renderIletisim() {
+        var sekmeler = [
+            ['hepsi', 'Tümü'],
+            ['yeni', 'Yeni'],
+            ['okundu', 'Okundu'],
+            ['cevaplandi', 'Cevaplandı']
+        ];
+        var tabHtml = sekmeler.map(function (t) {
+            return '<button type="button" class="ap-sekme' +
+                (iletisimFiltre === t[0] ? ' ap-sekme--aktif' : '') +
+                '" data-ap-iletisim-sekme="' + esc(t[0]) + '">' + esc(t[1]) + '</button>';
+        }).join('');
+
+        var liste = cache.iletisim || [];
+        var satirlar = liste.map(function (m) {
+            return '<tr>' +
+                '<td>' + esc(m.ad || '—') + '</td>' +
+                '<td>' + esc(m.email || '—') + '</td>' +
+                '<td>' + esc(ILETISIM_KONU[m.konu] || m.konu || '—') + '</td>' +
+                '<td><div class="ap-mesaj-metin">' + esc(m.mesaj || '') + '</div></td>' +
+                '<td>' + iletisimDurumRozet(m.durum) + '</td>' +
+                '<td>' + esc(tarihKisa(m.created_at)) + '</td>' +
+                '<td class="ap-islemler">' +
+                '<button type="button" class="btn btn--ghost btn--xs" data-ap-iletisim-durum="okundu" data-ap-iletisim-id="' + esc(m.id) + '">Okundu</button> ' +
+                '<button type="button" class="btn btn--ghost btn--xs" data-ap-iletisim-durum="cevaplandi" data-ap-iletisim-id="' + esc(m.id) + '">Cevaplandı</button> ' +
+                '<button type="button" class="btn btn--ghost btn--xs" data-ap-iletisim-durum="yeni" data-ap-iletisim-id="' + esc(m.id) + '">Yeni</button>' +
+                '</td></tr>';
+        }).join('');
+
+        $('apIcerik').innerHTML =
+            '<div class="ap-sekmeler" role="tablist">' + tabHtml + '</div>' +
+            (liste.length
+                ? '<div class="ap-tablo-wrap"><table class="ap-tablo"><thead><tr>' +
+                '<th>Ad</th><th>E-posta</th><th>Konu</th><th>Mesaj</th><th>Durum</th><th>Tarih</th><th>İşlem</th>' +
+                '</tr></thead><tbody>' + satirlar + '</tbody></table></div>'
+                : bosDurum('Bu filtrede mesaj yok.'));
+    }
+
     /* ---------- İşlem kayıtları ---------- */
     function yukleIslemler() {
         var s = svc();
@@ -2300,6 +2382,35 @@
                     }
                     toast('Şikâyet durumu güncellendi.', 'success');
                     yukleSikayetler();
+                });
+                return;
+            }
+
+            var iletisimSekme = e.target.closest('[data-ap-iletisim-sekme]');
+            if (iletisimSekme) {
+                iletisimFiltre = iletisimSekme.getAttribute('data-ap-iletisim-sekme');
+                yukleIletisim();
+                return;
+            }
+
+            var iletisimDurumBtn = e.target.closest('[data-ap-iletisim-durum]');
+            if (iletisimDurumBtn) {
+                var iletisimId = iletisimDurumBtn.getAttribute('data-ap-iletisim-id');
+                var iletisimYeni = iletisimDurumBtn.getAttribute('data-ap-iletisim-durum');
+                var iletisimSvc = svc();
+                if (!iletisimSvc || typeof iletisimSvc.iletisimGuncelle !== 'function') {
+                    toast('Mesaj durumu şu anda güncellenemiyor.', 'error');
+                    return;
+                }
+                iletisimDurumBtn.disabled = true;
+                iletisimSvc.iletisimGuncelle(iletisimId, iletisimYeni).then(function (res) {
+                    if (!res.ok) {
+                        toast(res.error || 'Mesaj durumu güncellenemedi.', 'error');
+                        iletisimDurumBtn.disabled = false;
+                        return;
+                    }
+                    toast('Mesaj durumu güncellendi.', 'success');
+                    yukleIletisim();
                 });
                 return;
             }

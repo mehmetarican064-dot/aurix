@@ -1425,6 +1425,35 @@
         });
     }
 
+    function iletisimMesajHata(err) {
+        var msg = String((err && err.message) || err || '');
+        if (/cok_sik/i.test(msg)) return 'Çok sık mesaj gönderdiniz. Lütfen biraz sonra tekrar deneyin.';
+        if (/email_gecersiz/i.test(msg)) return 'Geçerli bir e-posta girin.';
+        if (/mesaj_gecersiz/i.test(msg)) return 'Mesaj en az 10, en fazla 2000 karakter olmalı.';
+        if (/ad_gecersiz/i.test(msg)) return 'Lütfen ad / firma bilgisini girin.';
+        if (/konu_gecersiz/i.test(msg)) return 'Lütfen geçerli bir konu seçin.';
+        return 'Mesaj gönderilemedi. Lütfen daha sonra tekrar deneyin.';
+    }
+
+    function iletisimMesajGonder(ad, email, konu, mesaj, bot) {
+        var sb = getClient();
+        if (!sb) return Promise.resolve({ ok: false, error: iletisimMesajHata(null) });
+        return sb.rpc('iletisim_mesaj_gonder', {
+            p_ad: ad,
+            p_email: email,
+            p_konu: konu,
+            p_mesaj: mesaj,
+            p_bot: bot || ''
+        }).then(function (res) {
+            if (res.error) return { ok: false, error: iletisimMesajHata(res.error) };
+            var d = res.data;
+            if (d && d.ok === true) return { ok: true };
+            return { ok: false, error: iletisimMesajHata(d && (d.error || d.message)) };
+        }).catch(function (e) {
+            return { ok: false, error: iletisimMesajHata(e) };
+        });
+    }
+
     function dogrulamaRpcHata(err) {
         var msg = String((err && err.message) || '');
         if (/email_dogrulanmadi/i.test(msg)) return 'Önce e-posta adresinizi doğrulayın.';
@@ -1728,6 +1757,7 @@
         degerlendirmeGonder: degerlendirmeGonder,
         firmaYorumlari: firmaYorumlari,
         sikayetBildir: sikayetBildir,
+        iletisimMesajGonder: iletisimMesajGonder,
         getirTeklifSayilari: getirTeklifSayilari,
         keyHazirMi: keyHazirMi,
         FIRMA_PUBLIC_SELECT: FIRMA_PUBLIC_SELECT,

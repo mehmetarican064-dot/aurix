@@ -5251,6 +5251,7 @@
         });
 
         var iletisimForm = $('iletisimForm');
+        var iletisimGonderiliyor = false;
         if (iletisimForm) {
             iletisimForm.addEventListener('submit', function (e) {
                 e.preventDefault();
@@ -5274,8 +5275,28 @@
                     toast('Mesaj en az 10 karakter olmalı.', 'error');
                     return;
                 }
-                iletisimForm.reset();
-                toast('Mesajınız alındı. En kısa sürede dönüş yapılacaktır.', 'success');
+                if (iletisimGonderiliyor) return;
+                var gonderBtn = iletisimForm.querySelector('[type="submit"]');
+                var botEl = $('iletisimBot');
+                if (!window.AurixSupabase || typeof AurixSupabase.iletisimMesajGonder !== 'function') {
+                    toast('Mesaj gönderilemedi. Lütfen daha sonra tekrar deneyin.', 'error');
+                    return;
+                }
+                iletisimGonderiliyor = true;
+                if (gonderBtn) gonderBtn.disabled = true;
+                AurixSupabase.iletisimMesajGonder(ad, email, konu, mesaj, botEl ? botEl.value : '').then(function (res) {
+                    if (res && res.ok === true) {
+                        iletisimForm.reset();
+                        toast('Mesajınız alındı. En kısa sürede dönüş yapılacaktır.', 'success');
+                    } else {
+                        toast((res && res.error) || 'Mesaj gönderilemedi. Lütfen daha sonra tekrar deneyin.', 'error');
+                    }
+                }).catch(function () {
+                    toast('Mesaj gönderilemedi. Lütfen daha sonra tekrar deneyin.', 'error');
+                }).then(function () {
+                    iletisimGonderiliyor = false;
+                    if (gonderBtn) gonderBtn.disabled = false;
+                });
             });
         }
 
