@@ -692,6 +692,19 @@
 .it-filtre .form-select {
   width: 100%;
   min-height: 44px;
+  color-scheme: dark;
+}
+
+/* Ana sayfa iş talebi filtreleri: açılan liste koyu zemin / açık yazı (yalnız .it-filtre) */
+.it-filtre select option {
+  background: var(--aurix-panel-solid);
+  color: var(--aurix-text);
+}
+
+.it-filtre select optgroup {
+  background: var(--aurix-panel-solid);
+  color: var(--aurix-gold);
+  font-weight: 700;
 }
 
 .is-talep-kart__meta-satir {
